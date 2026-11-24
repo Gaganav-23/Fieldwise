@@ -1,0 +1,64 @@
+[COCOA-NUTRI-001]
+Crop: Cocoa
+Topic: Integrated Nutrient Management and Fertilizer Scheduling
+Applicable Region / Conditions: Cocoa-growing areas of Karnataka, including intercropping systems with arecanut or coconut.
+Karnataka Applicability: The TNAU fertilizer schedule is not Karnataka-validated; use soil testing and local recommendations for rates and timing.
+Growth Stage: Full bearing trees (3 years and older).
+Observable Symptoms of Malnutrition:
+- Sparse canopy, pale green to yellow leaves, reduced flowering, heavy cherelle wilt, and small pods with undersized beans.
+Field Checks:
+- Use soil testing through an agricultural testing service to guide nutrient decisions.
+Recommended Practices (Sustainable / Cultural):
+- Annual fertilizer dose per bearing tree: approximately 220g urea, 200g rock phosphate, and 230g muriate of potash, as listed by TNAU.
+- Split application: Apply the dose in two equal splits:
+  - First split: April-May (pre-monsoon).
+  - Second split: September-October (post-monsoon).
+- Application method: Mix fertilizer into a shallow basin around the tree; TNAU gives about 75 cm radius for grown trees and recommends increasing the radius as trees mature.
+- Add organic matter and apply lime only when indicated by soil testing and current local recommendations.
+Limitations & Referral:
+- Do not apply fertilizer close to the trunk collar; cocoa has an extensive surface feeding root system within the top 15-20 cm of soil which must not be scorched.
+- Never apply chemical fertilizers during peak dry summer months without assured irrigation.
+- The cited fertilizer schedule is from TNAU and is not Karnataka-specific; confirm rates and timing with Karnataka soil testing or agricultural extension.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Fertilizer Schedule section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html
+---
+
+[COCOA-NUTRI-002]
+Crop: Cocoa
+Topic: Zinc Deficiency
+Applicable Region / Conditions: Karnataka cocoa-growing areas; confirm suspected zinc deficiency because symptoms can have other causes.
+Karnataka Applicability: TNAU describes the symptoms and treatment; confirm diagnosis, product suitability, and current use guidance locally.
+Growth Stage: Actively flushing vegetative branches and young leaves.
+Observable Symptoms:
+- Zinc (Zn) Deficiency: Young leaves are abnormally small, narrow, lanceolate ("little leaf"), with wavy, crinkled margins (sickle leaf symptom). Distinct interveinal chlorosis where veins stay dark green while lamina turns pale yellow-white. Internodes become short and bunched.
+Field Checks:
+- Examine the youngest terminal flush leaves for small, narrow, crinkled leaves.
+- Verify suspected deficiency with soil or leaf testing.
+Recommended Practices (Sustainable / Cultural):
+- TNAU lists a foliar treatment of 0.3% zinc sulphate (3 g/L) with 0.15% lime (1.5 g/L). Confirm product suitability and local guidance before treatment.
+Limitations & Referral:
+- Confirm the deficiency with soil or leaf testing where possible before treatment.
+- If symptoms persist across entire blocks, obtain soil and leaf micronutrient testing through a Karnataka agricultural university, KVK, or CPCRI.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Zinc Deficiency section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html
+Evidence Scope: The cited page supports the listed zinc symptoms and foliar treatment. Iron treatment is not included because it was not verified.
+---
+
+[COCOA-NUTRI-003]
+Crop: Cocoa
+Topic: Natural Leaf Litter Recycling and Soil Organic Matter
+Applicable Region / Conditions: Cocoa intercropping systems in Karnataka.
+Karnataka Applicability: General TNAU information on leaf litter; follow local sanitation guidance for diseased crop material.
+Growth Stage: Bearing orchards with established canopies.
+Observable Information:
+- TNAU notes that fallen cocoa leaves recycle nutrients into plantation soil.
+Recommended Practices (Sustainable / Cultural):
+- In-situ leaf recycling: allow cocoa leaf fall to remain on the soil surface within the tree basin as natural mulch; do not sweep or burn fallen cocoa leaves.
+- The inoculant and pod-husk composting directions in the original draft have not been verified and are omitted.
+Limitations & Referral:
+- Follow local extension guidance for safe disposal or composting of disease-affected pod material.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Soil Nutrient Management section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html

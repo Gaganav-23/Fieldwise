@@ -1,0 +1,78 @@
+[PEPPER-PEST-001]
+Crop: Pepper
+Topic: Pollu Beetle (Flea Beetle)
+Scientific Name: Longitarsus nigripennis
+Applicable Region / Conditions: Karnataka black pepper-growing areas; the distribution and seasonal timing in this entry are unverified locally.
+Karnataka Applicability: Species identification, local distribution, seasonal timing, and treatment are unverified; use only as a scouting lead.
+Growth Stage: Spikes, tender berries, and young tender leaves.
+Observable Symptoms:
+- Adult beetles feed on tender leaves, scraping the leaf surface and creating numerous tiny shot-holes.
+- More destructive larval stage: grubs bore into tender developing berries and feed on the internal seed content.
+- Infested berries turn black, shrivel, dry up, and become hollow shells with a characteristic circular exit hole ("Pollu" meaning hollow/empty berry).
+- Infested spikes show drying, partial berry drop, and empty berry husks.
+Field Checks:
+- Examine developing green berries on spikes: look for tiny dark entry/exit holes on blackened, dried berries.
+- Shake spikes gently over a white tray or paper: tiny shining black flea beetles (1.5–2.0 mm) that hop vigorously will be dislodged.
+- Inspect tender leaves for small shot-hole feeding marks.
+Recommended Practices (Sustainable / Cultural):
+- The identification details and all treatment rates in this draft have not been verified against a claim-specific source.
+- Have affected berries examined by a KVK or IISR before choosing a control method.
+Limitations & Referral:
+- Black, hollow berries can also result from fungal anthracnose (Colletotrichum); check for the presence of the circular larval bore/exit hole to confirm Pollu beetle damage.
+- Evidence Status: Diagnostic and treatment claims remain unverified; use this entry only to guide further inspection, not as a confirmed diagnosis.
+Source Organization: ICAR - Indian Institute of Spices Research (IISR), Kozhikode
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
+---
+
+[PEPPER-PEST-002]
+Crop: Pepper
+Topic: Top Shoot Borer
+Scientific Name: Cydia hemidoxa
+Applicable Region / Conditions: Karnataka black pepper-growing areas; local occurrence and seasonal timing are unverified.
+Karnataka Applicability: Local occurrence, diagnosis details, and treatment are unverified; use only as a scouting lead and seek local confirmation.
+Growth Stage: Actively growing terminal shoots and young vine flushes.
+Observable Symptoms:
+- The caterpillar bores into the tender terminal growing shoots of young vines and runners.
+- Affected terminal shoots wilt, turn black, dry up, and die back.
+- Borer entry holes on shoot tips with brownish frass pellets (caterpillar excreta) extruding from the entry point.
+- Vines become bushy and stunted due to the loss of terminal apical dominance.
+Field Checks:
+- Examine dead or wilting terminal shoot tips: look for tiny bore holes with frass near the tip.
+- Slit the drying shoot longitudinally; inspect for a tiny (8-10 mm) pinkish-white caterpillar with dark head inside the hollow shoot tunnel.
+Recommended Practices (Sustainable / Cultural):
+- This draft's pest identification and control recommendations have not been verified against a claim-specific source.
+- If a borer is suspected, preserve a sample of the affected shoot and ask a KVK or IISR to confirm the cause and advise on management.
+Limitations & Referral:
+- Shoot tip withering can also occur due to sudden sun-scald or Phytophthora blight; confirm borer damage by locating the bore hole and frass.
+- Evidence Status: Diagnostic and treatment claims remain unverified.
+Source Organization: Kerala Agricultural University (KAU) / ICAR-IISR
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
+---
+
+[PEPPER-PEST-003]
+Crop: Pepper
+Topic: Scale Insects (Mussel Scale and Coconut Scale)
+Scientific Name: Lepidosaphes piperis (Mussel scale), Aspidiotus destructor (Coconut scale)
+Applicable Region / Conditions: Karnataka black pepper-growing areas; local occurrence and seasonal timing are unverified.
+Karnataka Applicability: Local occurrence, species identification, and treatment suggestions are unverified; confirm before taking action.
+Growth Stage: Main stems, lateral branches, leaves, and berry spikes.
+Observable Symptoms:
+- Stems, branches, and leaves are encrusted with thousands of tiny, immobile, shell-like scales.
+  - Mussel scale appears like small dark brown or greyish mussel/oyster shells on the bark.
+  - Coconut scale appears like circular yellowish-white flakes on leaves and berries.
+- Severe sap depletion causes chlorosis (yellowing) and withering of leaves.
+- Affected branches dry up, berry spikes shed prematurely, and vines suffer progressive dieback.
+Field Checks:
+- Scrape the bark of yellowing or drying lateral branches with a fingernail to reveal crusted scale bodies.
+- Invert yellowed leaves: check for circular waxy scales on the leaf undersides.
+Recommended Practices (Sustainable / Cultural):
+- The species identification and treatment suggestions in this draft have not been verified against a claim-specific source.
+- Ask a KVK or IISR to confirm the pest and provide current management advice before pruning or applying a treatment.
+Limitations & Referral:
+- Mature scales with hard waxy armor are impervious to light contact sprays; ensure sprays target the crawler stage or use soap emulsions that dissolve the waxy scale covering.
+- Evidence Status: Diagnostic and treatment claims remain unverified.
+Source Organization: ICAR - Indian Institute of Spices Research (IISR)
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper

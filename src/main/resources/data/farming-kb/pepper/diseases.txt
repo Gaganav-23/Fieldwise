@@ -1,0 +1,82 @@
+[PEPPER-DISEASE-001]
+Crop: Pepper
+Topic: Foot Rot / Quick Wilt
+Causal Organism: Phytophthora capsici
+Applicable Region / Conditions: Karnataka black pepper-growing areas; the pathogen attribution and seasonal conditions in this entry have not been verified for Karnataka.
+Karnataka Applicability: Unverified for Karnataka and based on a general, non-claim-specific source; use for referral/scouting only, not diagnosis or treatment.
+Growth Stage: All stages (from nursery cuttings to mature bearing vines).
+Observable Symptoms:
+- On leaves: circular black spots with fimbriate (feathery) margins appear on tender leaves and spreading flushes. Affected leaves rapidly rot and drop off.
+- On spikes: tender flower and berry spikes blacken, rot, and shed profusely.
+- On collar and foot: the collar region at ground level develops dark water-soaked lesions that rot the bark; peeling bark exposes blackened, decayed wood.
+- Whole vine wilting: the entire vine wilts, foliage turns dull olive-green, withers, and leaves and spikes drop off within 7 to 14 days ("Quick Wilt"), leaving the bare vine frame on the standard.
+- Root rot: underground feeder roots and main anchor roots rot completely into a soft black mass.
+Field Checks:
+- Examine the collar region (at soil line): gently scrape the bark with a thumbnail; dark brownish-black discolouration and foul decay indicates Phytophthora collar rot.
+- Check fallen leaves: look for dark black spots with characteristic fibrillose (feathery) advancing borders.
+- Check vine attachment to standard: if leaves remain attached but wither quickly, examine collar immediately.
+- Inspect drainage around vine base for water stagnation.
+Recommended Practices (Sustainable / Cultural):
+- This draft's treatment rates and pruning dimensions have not been verified against a claim-specific IISR source; do not use them as a treatment schedule.
+- Keep suspected vines from being exposed to standing or flowing water where practical, and request confirmation and current management advice from a local KVK or IISR.
+Limitations & Referral:
+- Sudden wilt is not by itself a confirmed diagnosis. Have the vine and collar examined before removing plants or applying fungicides.
+- Evidence Status: The symptom description and recommendations in this record have not been verified against a claim-specific source.
+Source Organization: ICAR - Indian Institute of Spices Research (IISR), Kozhikode, Kerala
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
+---
+
+[PEPPER-DISEASE-002]
+Crop: Pepper
+Topic: Slow Wilt / Slow Decline
+Causal Organism: Plant parasitic nematodes (Radopholus similis - Burrowing nematode, Meloidogyne incognita - Root knot nematode) in association with soil fungi (Fusarium solani, Rhizoctonia solani)
+Applicable Region / Conditions: Karnataka black pepper-growing areas; the soil associations and seasonal timing in this entry are unverified.
+Karnataka Applicability: Unverified for Karnataka and based on a general, non-claim-specific source; do not treat as a confirmed diagnosis or treatment source.
+Growth Stage: Mature bearing vines (3 years and older).
+Observable Symptoms:
+- Gradual, progressive yellowing of foliage starting from lower leaves and slowly spreading upwards.
+- General stunting, lack of vigour, reduced leaf size, and conspicuous lack of new vegetative flushes.
+- Leaves shed slowly over several months, resulting in sparse, barren vines with dying branch tips.
+- Heavy reduction in spike length, low berry set, and uneven ripening.
+- Roots display small root-knot galls (Meloidogyne) or extensive reddish-brown to black rotting lesions and loss of feeder roots (Radopholus).
+Field Checks:
+- Dig gently in the 30 cm basin around the vine to expose fine feeder roots:
+  - Look for bead-like swellings/galls on rootlets (root-knot nematode).
+  - Look for decaying, necrotic cortical tissues and absence of white healthy feeder root tips.
+- Differentiate from Quick Wilt: Slow decline takes months to kill a vine, whereas Quick Wilt kills the vine in 1-2 weeks.
+Recommended Practices (Sustainable / Cultural):
+- The nematode identities and all treatment rates in this draft have not been verified against a claim-specific IISR source.
+- Submit soil and root samples to a KVK or IISR for diagnosis and obtain locally appropriate management advice before treatment.
+Limitations & Referral:
+- Slow yellowing can also result from severe drought, poor nutrition, or root grub infestation. Root examination is essential to detect galls or cortical lesions.
+- The diagnostic and treatment claims in this record remain unverified; do not treat the symptoms as a confirmed nematode diagnosis.
+Source Organization: ICAR - Indian Institute of Spices Research (IISR)
+Evidence Status: Unverified; the original citation did not identify a claim-specific publication.
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
+---
+
+[PEPPER-DISEASE-003]
+Crop: Pepper
+Topic: Anthracnose / Pollu Disease (Fungal)
+Causal Organism: Colletotrichum gloeosporioides
+Applicable Region / Conditions: Karnataka black pepper-growing areas during humid periods; local occurrence and seasonal timing are unverified.
+Karnataka Applicability: Unverified for Karnataka and based on a general, non-claim-specific source; use for referral/scouting only, not diagnosis or treatment.
+Growth Stage: Tender leaves, spikes, and developing green berries.
+Observable Symptoms:
+- On leaves: circular or irregular brownish spots with dark borders and concentric rings develop on leaf blades. Centers of lesions may dry and drop out, creating shot-holes.
+- On spikes: dark brown necrotic lesions girdle the spike stalk, causing the portion of the spike beyond the infection to dry, blacken, and drop off (Spike shedding).
+- On berries: developing berries show brownish sunken spots; berries turn black, shrivel, crack, and become hollow and weightless ("Pollu").
+Field Checks:
+- Inspect developing spikes on vines: look for dark brown lesions girdling the spike rachis.
+- Check hollow berries: cut open shrivelled black berries; distinguish between insect Pollu (caused by flea beetle with internal larval feeding exit holes) and fungal Pollu (cracked, necrotic berries without insect exit holes).
+Recommended Practices (Sustainable / Cultural):
+- This draft's pathogen attribution and fungicide rates have not been verified against a claim-specific source; do not use them as treatment instructions.
+- Request diagnosis from a local KVK or IISR before applying fungicides or removing vines.
+Limitations & Referral:
+- "Pollu" symptoms (hollow berries) are caused both by fungal anthracnose and the Pollu flea beetle (Longitarsus nigripennis). Verify whether the berry has an insect bore hole or a fungal anthracnose spot.
+- Evidence Status: The diagnostic and treatment claims in this record have not been verified against a claim-specific source.
+Source Organization: Tamil Nadu Agricultural University (TNAU) Agritech Portal / ICAR-IISR
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper

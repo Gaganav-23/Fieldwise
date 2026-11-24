@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>FieldWise — AI Sustainable Farming Assistant</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════ -->
+<header class="header">
+    <span class="header-logo">🌿</span>
+    <div>
+        <div class="header-title">FieldWise</div>
+        <div class="header-subtitle">AI Sustainable Farming Assistant — Prompt Engineering Project</div>
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<main class="main">
+
+    <!-- Project description -->
+    <div class="description-card">
+        <p>
+            FieldWise helps Karnataka farmers with Arecanut, Cocoa, and Black Pepper problems.
+            Describe symptoms and optional local conditions for structured, eco-friendly guidance.
+            Pepper means Black Pepper, not bell pepper.
+        </p>
+        <div class="crop-tags">
+            <span class="crop-tag">🌴 Arecanut</span>
+            <span class="crop-tag">🍫 Cocoa</span>
+            <span class="crop-tag">🌶 Black Pepper</span>
+        </div>
+    </div>
+
+    <!-- ── INPUT FORM ── -->
+    <div class="card">
+        <div class="card-title">
+            🌾 Describe Your Crop Problem
+        </div>
+
+        <form id="farmForm" novalidate>
+
+            <!-- Row 1: Crop + Growth stage -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="crop">Crop <span style="color:#c62828">*</span></label>
+                    <select id="crop" name="crop" required>
+                        <option value="" disabled selected>Select a crop</option>
+                        <option value="Arecanut">🌴 Arecanut</option>
+                        <option value="Cocoa">🍫 Cocoa</option>
+                        <option value="Pepper">🌶 Black Pepper</option>
+                    </select>
+                    <span class="field-error" id="cropError" style="color:#c62828;font-size:0.78rem;display:none;">Please select a crop.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="growthStage">Growth Stage <span style="color:#c62828">*</span></label>
+                    <select id="growthStage" name="growthStage" required>
+                        <option value="" disabled selected>Select a stage</option>
+                        <option value="Seedling">Seedling</option>
+                        <option value="Vegetative">Vegetative</option>
+                        <option value="Flowering">Flowering</option>
+                        <option value="Fruiting">Fruiting</option>
+                        <option value="Harvest">Harvest</option>
+                        <option value="Post-harvest">Post-harvest</option>
+                    </select>
+                    <span class="field-error" id="stageError" style="color:#c62828;font-size:0.78rem;display:none;">Please select a growth stage.</span>
+                </div>
+            </div>
+
+            <!-- Optional Karnataka farm context -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="district">District / Taluk (optional)</label>
+                    <input id="district" name="district" type="text" maxlength="100"
+                           placeholder="For example, your district or taluk"/>
+                </div>
+                <div class="form-group">
+                    <label for="soilConditions">Soil or soil-test details (optional)</label>
+                    <textarea id="soilConditions" name="soilConditions" rows="2" maxlength="500"
+                              placeholder="Soil type, drainage, or test results if known"></textarea>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="recentWeather">Recent weather (optional)</label>
+                    <textarea id="recentWeather" name="recentWeather" rows="2" maxlength="500"
+                              placeholder="Recent heavy rain, dry spell, or unusual heat"></textarea>
+                    <small>Use your recent observations; FieldWise does not fetch live weather.</small>
+                </div>
+                <div class="form-group">
+                    <label for="irrigationDrainage">Irrigation / drainage (optional)</label>
+                    <textarea id="irrigationDrainage" name="irrigationDrainage" rows="2" maxlength="500"
+                              placeholder="Irrigation method, waterlogging, or drainage conditions"></textarea>
+                </div>
+            </div>
+
+            <!-- Symptoms (full width) -->
+            <div class="form-row">
+                <div class="form-group form-full">
+                    <label for="symptoms">Describe Symptoms or Question <span style="color:#c62828">*</span></label>
+                    <textarea id="symptoms" name="symptoms" rows="4"
+                              placeholder="Describe the affected plant parts, symptoms, and how they are changing..."
+                              required></textarea>
+                    <span class="field-error" id="symptomsError" style="color:#c62828;font-size:0.78rem;display:none;">Please describe the symptoms.</span>
+                </div>
+            </div>
+
+            <!-- Row 3: Image upload (full width) -->
+            <div class="form-row">
+                <div class="form-group form-full">
+                    <label>Upload Image (optional)</label>
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('imageInput').click()">
+                        <input type="file" id="imageInput" name="image" accept="image/jpeg,image/png,image/webp"/>
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Click to upload or drag & drop</div>
+                        <div class="upload-hint">JPG, PNG, WEBP — max 5 MB</div>
+                    </div>
+                    <div id="imagePreview">
+                        <img id="previewImg" src="#" alt="Preview"/>
+                        <button type="button" class="preview-remove" onclick="removeImage()">✕ Remove image</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <span class="spinner" id="spinner"></span>
+                <span id="btnText">🔍 Analyse Crop</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- ── RESPONSE AREA ── -->
+    <div class="card response-card" id="responseCard">
+
+        <!-- Error notification banner -->
+        <div class="demo-notice warning" id="errorAlert" style="display: none; background: #ffebee; border-color: #ffcdd2; color: #c62828;"></div>
+
+        <!-- Image preview notice -->
+        <div class="demo-notice info" id="imageNotice" style="display: none; background: #e3f2fd; border-color: #90caf9; color: #1565c0;">
+            📷 <strong>Image Notice:</strong> Image analysis is not implemented yet. Only your text symptoms were analyzed.
+        </div>
+
+        <div class="response-header" id="responseHeader">
+            <span style="font-size:1.2rem">🌱</span>
+            <strong id="responseCropLabel">Advisory Report</strong>
+            <span class="response-badge">Ollama AI</span>
+        </div>
+
+        <!-- Structured Model Output (rendered strictly as text) -->
+        <div class="response-section" id="responseBodySection">
+            <div class="response-section-title">📋 Structured Advisory Report</div>
+            <div class="response-section-body" id="responseText" style="white-space: pre-wrap; font-family: inherit; font-size: 0.95rem; line-height: 1.65; color: #2d3a2e;"></div>
+        </div>
+
+    </div><!-- /responseCard -->
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    FieldWise — AI Sustainable Farming Assistant &nbsp;|&nbsp; Karnataka &nbsp;|&nbsp; Crops: Arecanut · Cocoa · Black Pepper
+</footer>
+
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

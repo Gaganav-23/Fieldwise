@@ -1,0 +1,76 @@
+[COCOA-PEST-001]
+Crop: Cocoa
+Topic: Tea Mosquito Bug
+Scientific Name: Helopeltis antonii
+Applicable Region / Conditions: Karnataka cocoa-growing areas with fresh flush and young pods; verify seasonal timing locally.
+Karnataka Applicability: TNAU symptom information is a regional reference; local occurrence, seasonal timing, and neem-oil use need Karnataka validation.
+Growth Stage: Tender vegetative flush, flowering, cherelle (young pod), and developing pod stages.
+Observable Symptoms:
+- Both nymphs and adults suck sap from tender shoots, flower cushions, and pods.
+- Injection of toxic saliva causes circular water-soaked translucent spots on young pods and leaves.
+- Feeding punctures on pods turn into sunken brownish-black necrotic craters or scab-like lesions.
+- Affected young pods (cherelles) shrivel, blacken, and drop prematurely (cherelle wilt).
+- Feeding on tender young shoots causes dieback and "candelabra" formation (dry, stunted shoot tips with multi-sprouting).
+Field Checks:
+- Examine green cherelles and pods: look for clusters of round, sunken black crater lesions.
+- Inspect tender leaves for dark necrotic pinhole punctures that crinkle and tear the leaf blade.
+- Look for the slender, active bug: reddish-brown with a distinct drumstick-like dorsal spine on the thorax and long antennae.
+Recommended Practices (Sustainable / Cultural):
+- TNAU recommends neem oil 3% for low infestation. This is not a Karnataka-specific recommendation; confirm current local guidance and product labels before use.
+Limitations & Referral:
+- Blackened sunken lesions on pods caused by Helopeltis are dry and scabby; do not confuse them with water-soaked rapidly expanding Black Pod rot (Phytophthora), which has white fungal mycelium in humid conditions.
+- The 20% threshold in the original draft was not verified and has been removed.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Tea Mosquito Bug section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html
+---
+
+[COCOA-PEST-002]
+Crop: Cocoa
+Topic: Mealybug
+Scientific Name: Planococcus citri (Citrus mealybug), Planococcoides robustus
+Applicable Region / Conditions: Karnataka cocoa-growing areas; local occurrence and seasonal patterns need confirmation.
+Karnataka Applicability: TNAU pest information is a regional reference; confirm local occurrence, treatment rates, and product use before action.
+Growth Stage: All stages; infests tender shoots, flower cushions, pedicels, and pod furrows.
+Observable Symptoms:
+- Clusters of soft, oval, cottony-white wax-covered insects on pod furrows, leaf axils, and cherelle pedicels.
+- Heavy secretion of sticky honeydew followed by the growth of a dense layer of black sooty mould (Capnodium sp.) covering leaves and pods.
+- Stunted shoot growth, yellowing of foliage, and premature drying of flower cushions.
+Field Checks:
+- Inspect the grooves and crevices of developing cocoa pods, especially near the stalk.
+- Check for trail of attendant ants (Camponotus, Anoplolepis, or Crematogaster species) moving up and down the trunk.
+- Look for black powdery sooty coating on the upper surface of leaves directly below mealybug clusters.
+Recommended Practices (Sustainable / Cultural):
+- Ant control: prevent ant movements by painting or banding tree trunks with sticky barriers or application of neem-based repellent around the collar.
+- TNAU lists neem oil 3% or fish oil rosin soap at 25 g/L for light infestations. These rates are not Karnataka-specific; confirm current local guidance and product labels before use.
+Limitations & Referral:
+- The black sooty mould is not a parasitic fungus; it grows on honeydew and washes off, but severely impairs photosynthesis. Controlling the mealybug eliminates the mould.
+- If mealybug colonies are accompanied by shoot dieback and virus-like mottling, investigate for Cocoa Swollen Shoot Virus (CSSV) vectors and contact research centers.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Mealybug section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html
+---
+
+[COCOA-PEST-003]
+Crop: Cocoa
+Topic: Rodents (Rats and Squirrels)
+Scientific Name: Rattus rattus (Black rat), Funambulus tristriatus (Western Ghats squirrel)
+Applicable Region / Conditions: Karnataka cocoa-growing areas, particularly cocoa intercropped with arecanut or coconut.
+Karnataka Applicability: TNAU describes the damage signs; control methods in this record are unverified and need local expert guidance.
+Growth Stage: Pod ripening and mature pod stage.
+Observable Symptoms:
+- Circular or oblong holes gnawed into mature, ripening cocoa pods on the trunk or branches.
+- Pulp surrounding the beans eaten away; beans either removed or left exposed inside the opened pod shell.
+- Squirrels typically gnaw near the center of the pod during daytime; rats gnaw neat circular holes near the pedicel/stalk at night.
+Field Checks:
+- Check damaged pods on trees: examine whether the hole is circular with sharp gnaw marks.
+- Inspect the base of cocoa and arecanut palms for discarded, chewed cocoa beans and empty pod shells.
+- Look for rodent nests in the crown of intercropped arecanut or coconut palms.
+Recommended Practices (Sustainable / Cultural):
+- The symptoms are described in the TNAU cocoa guide, but the trapping and exclusion methods in this draft have not been verified. Ask local agricultural extension for safe, locally appropriate rodent management.
+Limitations & Referral:
+- Rodent damage is purely mechanical and easily distinguished from fungal pod rot; however, gnawed open pods are rapidly colonized by secondary fungal rots (Botryodiplodia).
+- Evidence Status: Treatment recommendations have not been verified against the cited TNAU page.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Rodent section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html

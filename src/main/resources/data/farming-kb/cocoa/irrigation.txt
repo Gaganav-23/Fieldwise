@@ -1,0 +1,63 @@
+[COCOA-IRRIG-001]
+Crop: Cocoa
+Topic: Irrigation Scheduling as an Intercrop in Arecanut and Coconut
+Applicable Region / Conditions: Cocoa-growing areas of Karnataka during locally dry periods; adapt irrigation to rainfall, soil, and intercrop conditions.
+Karnataka Applicability: The numeric TNAU schedule is regional guidance, not a Karnataka prescription; adapt only with local rainfall, soil, intercrop, and extension guidance.
+Growth Stage: Bearing trees, particularly during pod filling and pre-monsoon flushing.
+Observable Symptoms of Moisture Stress:
+- Wilting and downward curling of flaccid leaves during midday.
+- Heavy premature shedding of young pods under 5 cm length (cherelle wilt).
+- Marginal browning, scorching, and premature drop of older leaves.
+- Stunted bean size and poorly filled pods at harvest.
+Field Checks:
+- Check soil moisture around the canopy and inspect young pods for signs of pests or disease before attributing shedding to drought.
+Recommended Practices (Sustainable / Cultural):
+- TNAU lists daily water requirements of 3-5 litres per plant in year one, 10 litres in year two, and 20-25 litres from year three onward.
+- For cocoa intercropped with arecanut, TNAU recommends irrigation weekly during November-December, every six days during January-March, and every four to five days during April-May, applying 175 litres per tree per irrigation.
+- Use clean organic mulch to help conserve soil moisture.
+Limitations & Referral:
+- Pod shedding and leaf wilting have multiple possible causes; seek local diagnosis if they persist.
+- The cited irrigation schedules are from TNAU and are not Karnataka-specific prescriptions; confirm amounts and timing with local Karnataka agricultural extension.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Irrigation section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html
+---
+
+[COCOA-IRRIG-002]
+Crop: Cocoa
+Topic: Drainage and Prevention of Root Waterlogging
+Applicable Region / Conditions: Karnataka cocoa-growing areas where water can stagnate during heavy rain.
+Karnataka Applicability: General drainage guidance without a claim-specific verified source; use only as a prompt for local site assessment.
+Growth Stage: All stages.
+Observable Symptoms of Waterlogging:
+- Stagnant water pooling around the tree collar; leaf yellowing or decline may have several causes.
+Field Checks:
+- Check for stagnant water and inspect the tree for root or collar damage.
+Recommended Practices (Sustainable / Cultural):
+- Ensure that existing plantation drains are functional and that water can move away from the cocoa root zone.
+- Avoid planting in low-lying areas where water stagnates.
+- During monsoons, break temporary mud bunds around tree basins to allow free outward drainage of excess rainwater.
+Limitations & Referral:
+- Drainage design depends on the slope, soil, and receiving waterway; ask local agricultural extension before digging new channels.
+- Evidence Status: General drainage guidance; no claim-specific source was verified.
+Source Organization: No claim-specific source verified
+Document Title: No claim-specific source identified
+URL: No verified source
+---
+
+[COCOA-IRRIG-003]
+Crop: Cocoa
+Topic: Shade Management and Microclimate Regulation
+Applicable Region / Conditions: Cocoa intercropped under arecanut or coconut in Karnataka.
+Karnataka Applicability: TNAU shade percentages and pruning timing are regional references; fit depends on the local intercrop canopy and conditions.
+Growth Stage: Vegetative establishment and mature bearing trees.
+Observable Symptoms of Excessive Exposure:
+- Leaf scorching, bleached pale foliage, stunted compact growth with very short internodes, and heavy dieback of exposed branches.
+Recommended Practices (Sustainable / Cultural):
+- TNAU describes cocoa as shade-loving: about 50% shade during seedling establishment and about 40% later. Maintain suitable filtered shade under the companion crop.
+- Prune shade trees lightly in May to allow light before monsoons, and avoid over-pruning that leaves cocoa trees fully exposed to scorching summer sun.
+Limitations & Referral:
+- Shade needs vary with age, planting system, and local conditions; obtain local advice before heavy pruning.
+Source Organization: Tamil Nadu Agricultural University (TNAU)
+Document Title: TNAU Agritech Portal, Cocoa, Time and Method of Planting section
+URL: https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html

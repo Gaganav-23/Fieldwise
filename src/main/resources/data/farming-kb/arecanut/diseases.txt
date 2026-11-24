@@ -1,0 +1,115 @@
+[ARECANUT-DISEASE-001]
+Crop: Arecanut
+Topic: Fruit Rot / Koleroga / Mahali
+Causal Organism: Phytophthora meadii (syn. Phytophthora arecae)
+Applicable Region / Conditions: Karnataka arecanut-growing areas with high monsoon rainfall, especially the Western Ghats and coastal belts.
+Karnataka Applicability: The record describes Karnataka high-rainfall conditions; treatment timing and use require the local-extension confirmation stated below.
+Growth Stage: Fruiting, nut development (May to September).
+Observable Symptoms:
+- Water-soaked circular lesions appear initially on green nut surfaces near calyx.
+- Affected nuts lose green lustre, turn brownish-black, rot, and shed in large numbers (Mahali).
+- Under heavy rain and high humidity, fine whitish cottony fungal mycelium covers the surface of fallen nuts.
+- In later stages, infection spreads to rachillae, bunches, and the crown, causing tender nut rotting and drying of fruit stalks.
+Field Checks:
+- Examine fallen immature nuts around the palm base for water-soaked discolouration near the stalk attachment.
+- Inspect developing bunches with binoculars or from climbing ladder for early dark lesions on nuts.
+- Check surrounding trees and palm canopy for signs of unremoved dried fruit stalks from the previous season.
+- Verify whether water stagnation is occurring in the root zone.
+Recommended Practices (Sustainable / Cultural):
+- Remove fallen infected nuts, fruit stalks, and rotting bunches from the garden before and during the monsoon; follow local extension guidance for disposal.
+- Remove old dried bunches and dead leaf sheaths during pre-monsoon cleaning operations.
+- CPCRI identifies polythene bunch covering as a mechanical management measure in high-rainfall areas; confirm its suitability with Karnataka agricultural extension.
+- Preventive application: spray 1% Bordeaux mixture on bunches just before the onset of the monsoon (May-June), followed by a second spray 40-45 days later if rains continue heavily. (Ensure Bordeaux mixture is properly neutralized with lime to avoid phytotoxicity).
+Limitations & Referral:
+- A fallen nut alone does not confirm Koleroga; physiological button shedding due to moisture stress or poor pollination also causes nut drop, but lacks water-soaked fungal lesions.
+- If rotting spreads to the palm terminal bud (causing bud rot), individual bunch treatment is insufficient; contact a local agricultural extension officer or ICAR-CPCRI center immediately.
+- Verify the timing and use of any treatment with a Karnataka KVK or agricultural university; the cited source is not a Karnataka-specific recommendation.
+Source Organization: ICAR - Central Plantation Crops Research Institute (CPCRI)
+Document Title: Koleroga (Mahali) of Arecanut, Extension Folder 17
+URL: https://cpcri.gov.in/filemgr/webfs/publication/ext17.pdf
+---
+
+[ARECANUT-DISEASE-002]
+Crop: Arecanut
+Topic: Foot Rot / Anabe Roga / Basal Stem Rot
+Causal Organism: Ganoderma lucidum
+Applicable Region / Conditions: Karnataka arecanut-growing areas, including Tumakuru, Chitradurga, and Shivamogga; risk may increase in neglected, poorly drained, or drought-stressed plantations.
+Karnataka Applicability: Karnataka districts are named in this record; trench and palm-removal details are explicitly unverified.
+Growth Stage: Mature bearing palms (usually >10-15 years old).
+Observable Symptoms:
+- Outer whorl of leaves turns yellow, droops, withers, and dries up, remaining attached to the crown for prolonged periods.
+- Crown size gets drastically reduced, and newer leaves become smaller and pale.
+- Dark brown viscous fluid exudes from the lower base of the trunk (1 to 2 meters from ground level).
+- Internal trunk tissues decay into a soft fibrous mass emitting a musty odour.
+- Bracket-shaped, hard, reddish-brown fungal fructifications (sporophores/conks) emerge at the trunk base in advanced stages.
+Field Checks:
+- Tap the lower 1 meter of the trunk; hollow sound indicates advanced internal decay.
+- Look for brownish sap bleeding spots near the collar region.
+- Inspect the palm base at ground level for semicircular bracket conks.
+- Dig near root zone to check for brittle, blackened roots that lack feeder roots.
+Recommended Practices (Sustainable / Cultural):
+- Improve drainage and avoid injuring roots near the trunk.
+- The trench dimensions, palm-removal instructions, and Trichoderma rate in the original draft have not been verified against the cited extension folder. Ask ICAR-CPCRI or a local KVK before taking these actions.
+- Maintain proper soil drainage and avoid deep ploughing close to the trunk that injures roots and provides entry points for the pathogen.
+Limitations & Referral:
+- Yellowing leaves alone are not diagnostic for Anabe roga; nutrient deficiencies and drought produce identical leaf symptoms. The presence of basal bleeding and conks is critical for visual confirmation.
+- Severely infected palms with decaying trunks cannot be revived; focus must be on protecting surrounding healthy palms. Consult ICAR-CPCRI or state agricultural extension for trench containment verification.
+Source Organization: ICAR - Central Plantation Crops Research Institute (CPCRI)
+Document Title: Ganoderma or Anabe Disease of Arecanut, Extension Folder 20
+URL: https://cpcri.gov.in/filemgr/webfs/publication/ext20.pdf
+---
+
+[ARECANUT-DISEASE-003]
+Crop: Arecanut
+Topic: Yellow Leaf Disease (YLD)
+Causal Organism: Candidatus Phytoplasma (transmitted by plant hopper Proutista moesta and lace bug Stephanitis typica)
+Applicable Region / Conditions: Reported in Karnataka arecanut areas including Sullia, Puttur, and Chikkamagaluru; confirm current local occurrence. Poor drainage and acidic laterite soils are noted conditions.
+Karnataka Applicability: Occurrence in Karnataka is reported in this record; confirm current presence in the farmer's district.
+Growth Stage: Vegetative and bearing stages.
+Observable Symptoms:
+- Conspicuous yellowing starts on the inner whorl of the crown on middle and lower leaves, spreading from leaflet tips inward.
+- Characteristic dark brown necrotic streaks run parallel to the leaflet veins on yellowed portions.
+- Leaflets become brittle, curl, and dry up prematurely, giving the crown a ragged appearance.
+- Rachillae and kernel exhibit severe reduction in size and turn black, resulting in spongy, blackened, unmarketable nuts (Chali).
+- Roots rot and decay progressively from feeder roots upwards.
+Field Checks:
+- Examine yellowed leaves closely: check if yellowing is accompanied by dark necrotic streaks along main veins (distinct from uniform nitrogen deficiency).
+- Inspect kernels of harvested nuts; check for internal black spongy decay.
+- Check underneath leaflets for colonies of lace bugs (Stephanitis typica) or planthoppers (Proutista moesta).
+Recommended Practices (Sustainable / Cultural):
+- Maintain balanced nutrition and soil moisture following Karnataka-specific soil-test and extension recommendations.
+- Organic mulching: maintain a thick organic mulch of green leaves and areca husks around the basin to conserve moisture and encourage feeder root regeneration.
+- CPCRI's arecanut calendar lists 20 litres per palm per day as a drip-irrigation option during dry periods.
+Limitations & Referral:
+- Leaf yellowing is easily confused with nitrogen deficiency, waterlogging, or mite feeding. Presence of necrotic brown streaks on yellowed leaflets and spongy nuts is key.
+- YLD cannot be cured once established due to its phytoplasma nature; management is focused on nutrition and symptom suppression. Report suspected new outbreaks outside known Karnataka occurrence to a local KVK, Karnataka agricultural university, or CPCRI.
+Source Organization: Kerala Agricultural University (KAU) / ICAR-CPCRI
+Document Title: Arecanut Yellow Leaf Disease, Technical Bulletin 39
+URL: https://cpcri.gov.in/filemgr/webfs/publication/CP2809.pdf
+---
+
+[ARECANUT-DISEASE-004]
+Crop: Arecanut
+Topic: Inflorescence Die-Back and Button Shedding
+Causal Organism: Colletotrichum gloeosporioides (associated with secondary fungal organisms)
+Applicable Region / Conditions: Karnataka arecanut-growing areas; the symptoms and regional timing in this entry have not been verified for Karnataka.
+Karnataka Applicability: Unverified for Karnataka; referral only, not a confirmed diagnosis or treatment source.
+Growth Stage: Flowering and early nut set stage.
+Observable Symptoms:
+- Yellowing and drying of rachillae starting from the tip and progressing downwards towards the main rachis.
+- Unopened female flowers (buttons) turn blackish-brown and drop off prematurely in severe quantities.
+- Dark necrotic spots develop on the female flowers and tender buttons before shedding.
+- A gummy exudate sometimes appears at the base of shed buttons.
+Field Checks:
+- Examine drying inflorescences: look for discoloration progressing from the tips of the rachillae downward.
+- Check shed buttons on the ground for black lesions near the calyx cup.
+- Distinguish from normal physiological button shedding (where shed buttons show no blackened fungal lesions).
+Recommended Practices (Sustainable / Cultural):
+- The detailed sanitation, spray rates, timing, and pollination advice in this draft have not been verified against a claim-specific source.
+- Seek local extension advice before removing crown material or applying fungicides.
+Limitations & Referral:
+- Button shedding can have multiple causes. Have the inflorescence examined before treating it as a fungal disease.
+- Evidence Status: The symptom description and management recommendations remain unverified against a claim-specific source.
+Source Organization: ICAR - Central Plantation Crops Research Institute (CPCRI)
+Document Title: ICAR-CPCRI Calendar of Operations for Arecanut (mentions inflorescence dieback; detailed measures not verified)
+URL: https://cpcri.gov.in/page/article/farmers_corner_crop_advice_arecanut

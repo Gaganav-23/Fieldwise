@@ -1,0 +1,67 @@
+[PEPPER-IRRIG-001]
+Crop: Pepper
+Topic: Summer Irrigation and Spike Initiation
+Applicable Region / Conditions: Karnataka black pepper-growing areas; dry-season length varies by district and local conditions.
+Karnataka Applicability: Numeric irrigation advice and the stated pollination mechanism are unverified; no schedule is supported for a Karnataka district.
+Growth Stage: Flowering, spike initiation, and berry development.
+Observable Symptoms of Water Stress:
+- Loss of turgidity, drooping and dulling of leaf luster.
+- Spike shedding: incomplete pollination and extensive dropping of immature spikes during dry summer winds.
+- Berry drop: drying and shedding of green berries before harvest.
+Field Checks:
+- Examine spike retention during February to April: check if spikes are yellowing and dropping from the nodal joints.
+- Check soil moisture at 15-20 cm depth around the vine base.
+Recommended Practices (Sustainable / Cultural):
+- The specific irrigation volumes and pre-monsoon stress period in this draft have not been verified against a claim-specific source.
+- Monitor soil moisture and plant condition; ask a KVK or IISR for a schedule suited to vine age, soil, rainfall, and local practice.
+Limitations & Referral:
+- Continuous overhead sprinkling during the main flowering period (June-July) can wash away pollen and hinder pollination; pepper pollination relies on rain droplets trickling down the spike, not heavy pressurized spray.
+- Evidence Status: Numeric irrigation advice and the stated pollination mechanism remain unverified.
+Source Organization: ICAR - Indian Institute of Spices Research (IISR)
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
+---
+
+[PEPPER-IRRIG-002]
+Crop: Pepper
+Topic: Base Drainage Management to Prevent Water Stagnation
+Applicable Region / Conditions: Karnataka black pepper-growing areas where monsoon water can stagnate.
+Karnataka Applicability: Drainage dimensions and diagnostic details are unverified; obtain local site assessment before construction or treatment.
+Growth Stage: All stages.
+Observable Symptoms of Water Stagnation:
+- Soil surrounding the vine base becomes water-saturated and slushy.
+- Lower leaves turn pale yellow, drop off rapidly, and feeder roots blacken and rot.
+- Extreme vulnerability to Phytophthora foot rot (Quick Wilt).
+Field Checks:
+- Check for stagnant water standing within 1 meter of the vine base during heavy rain.
+- Inspect the slope of the basin: ensure soil slopes gently away from the collar region to prevent rainwater collection.
+Recommended Practices (Sustainable / Cultural):
+- The mound dimensions and drainage design in this draft have not been verified against a claim-specific source.
+- Prevent prolonged water stagnation where practical and obtain site-specific drainage advice from a local agricultural extension service.
+Limitations & Referral:
+- Drainage channels must be kept clear of weeds, collapsed earth, and fallen palm fronds throughout the monsoon season.
+- Evidence Status: Diagnostic and construction details remain unverified.
+Source Organization: Kerala Agricultural University (KAU) / ICAR-IISR
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
+---
+
+[PEPPER-IRRIG-003]
+Crop: Pepper
+Topic: Basal Mulching and Moisture Conservation
+Applicable Region / Conditions: Karnataka black pepper-growing areas, particularly exposed sites during locally dry periods.
+Karnataka Applicability: Mulch dimensions and timing are unverified; do not treat this record as a locally validated schedule.
+Growth Stage: All stages.
+Observable Symptoms:
+- Surface soil caking, root scorching in shallow laterite soils, and rapid depletion of soil moisture.
+Field Checks:
+- Check soil temperature and moisture under mulched versus unmulched vine basins.
+Recommended Practices (Sustainable / Cultural):
+- The mulch dimensions and timing in this draft have not been verified against a claim-specific source.
+- If using organic mulch, keep it from piling against the vine base and seek local advice for wet or disease-prone sites.
+Limitations & Referral:
+- Avoid mulching with material infected with fungal pathogens (e.g., Phytophthora-infected debris).
+- Evidence Status: Numeric and disease-control claims remain unverified.
+Source Organization: ICAR - Indian Institute of Spices Research (IISR)
+Document Title: No claim-specific source verified; general IISR Black Pepper page only
+URL: https://spices.res.in/pages/black-pepper
