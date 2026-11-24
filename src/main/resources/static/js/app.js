@@ -69,10 +69,6 @@ form.addEventListener('submit', async event => {
     const crop = document.getElementById('crop');
     const stage = document.getElementById('growthStage');
     const symptoms = document.getElementById('symptoms');
-    const district = document.getElementById('district');
-    const soilConditions = document.getElementById('soilConditions');
-    const recentWeather = document.getElementById('recentWeather');
-    const irrigationDrainage = document.getElementById('irrigationDrainage');
 
     const cropVal = crop.value;
     const stageVal = stage.value;
@@ -98,22 +94,37 @@ form.addEventListener('submit', async event => {
     imageNotice.style.display = 'none';
     responseCard.classList.remove('visible');
 
+    const hasImage = imageInput.files && imageInput.files.length > 0;
+
     try {
-        const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                crop: cropVal,
-                growthStage: stageVal,
-                symptoms: symptomsVal,
-                district: district.value.trim(),
-                soilConditions: soilConditions.value.trim(),
-                recentWeather: recentWeather.value.trim(),
-                irrigationDrainage: irrigationDrainage.value.trim()
-            })
-        });
+        let res;
+        if (hasImage) {
+            btnText.textContent = 'Scanning & Analysing…';
+            const formData = new FormData();
+            formData.append('crop', cropVal);
+            formData.append('growthStage', stageVal);
+            formData.append('symptoms', symptomsVal);
+            formData.append('image', imageInput.files[0]);
+
+            // Submit multipart form without setting Content-Type header so browser sets boundary
+            res = await fetch('/api/scan', {
+                method: 'POST',
+                body: formData
+            });
+        } else {
+            btnText.textContent = 'Analysing…';
+            res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    crop: cropVal,
+                    growthStage: stageVal,
+                    symptoms: symptomsVal
+                })
+            });
+        }
 
         const data = await res.json();
 
@@ -123,13 +134,8 @@ form.addEventListener('submit', async event => {
             return;
         }
 
-        // Check if user attached an image (preview-only notice)
-        const hasImage = imageInput.files && imageInput.files.length > 0;
-        if (hasImage) {
-            imageNotice.style.display = 'block';
-        } else {
-            imageNotice.style.display = 'none';
-        }
+        // Hide preview-only notice since image analysis is now supported
+        imageNotice.style.display = 'none';
 
         // Show successful response
         responseCropLabel.textContent = (data.crop || cropVal) + ' — ' + (data.growthStage || stageVal) + ' Stage';

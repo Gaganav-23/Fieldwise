@@ -93,8 +93,8 @@ class KnowledgeBaseServiceTest {
     }
 
     @Test
-    @DisplayName("Should include farmer-provided Karnataka conditions in the semantic search query")
-    void testFarmerContextIsIncludedInRetrievalQuery() {
+    @DisplayName("Should include Karnataka, crop, stage, and symptoms in semantic search query")
+    void testRetrievalQueryIncludesKarnatakaCropStageAndSymptoms() {
         knowledgeBaseService.setIndexed(true, 42);
         Document arecaDoc = new Document("ARECANUT-DISEASE-001", "Koleroga details", Map.of("crop", "Arecanut"));
         when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(arecaDoc));
@@ -103,7 +103,6 @@ class KnowledgeBaseServiceTest {
                 "Arecanut",
                 "Fruiting",
                 "Nuts are falling",
-                "District/taluk: Puttur\nRecent weather: Heavy rain",
                 3
         );
 
@@ -111,8 +110,9 @@ class KnowledgeBaseServiceTest {
         verify(vectorStore).similaritySearch(captor.capture());
         String query = captor.getValue().getQuery();
         assertTrue(query.contains("Karnataka"));
-        assertTrue(query.contains("Puttur"));
-        assertTrue(query.contains("Heavy rain"));
+        assertTrue(query.contains("Arecanut"));
+        assertTrue(query.contains("Fruiting"));
+        assertTrue(query.contains("Nuts are falling"));
     }
 
     @Test

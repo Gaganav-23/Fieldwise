@@ -89,20 +89,16 @@ public class KnowledgeBaseService {
      * @param topK        number of records to retrieve
      * @return crop-specific relevant documents
      */
-    public List<Document> retrieveEvidence(String crop, String growthStage, String symptoms, int topK) {
-        return retrieveEvidence(crop, growthStage, symptoms, "", topK);
-    }
-
     /**
-     * Retrieves crop-specific evidence using the farmer's optional local conditions as query context.
+     * Retrieves relevant evidence documents strictly filtered to the specified crop.
+     *
+     * @param crop        crop name (Arecanut, Cocoa, or Pepper)
+     * @param growthStage growth stage
+     * @param symptoms    farmer's described symptoms / question
+     * @param topK        number of records to retrieve
+     * @return crop-specific relevant documents
      */
-    public List<Document> retrieveEvidence(
-            String crop,
-            String growthStage,
-            String symptoms,
-            String farmerContext,
-            int topK
-    ) {
+    public List<Document> retrieveEvidence(String crop, String growthStage, String symptoms, int topK) {
         if (indexingError != null) {
             throw new OllamaService.OllamaUnavailableException(indexingError);
         }
@@ -110,9 +106,7 @@ public class KnowledgeBaseService {
             throw new IllegalStateException("Knowledge base has not been indexed yet.");
         }
 
-        // Use supplied local conditions to prefer evidence matching the farmer's situation.
-        String context = farmerContext == null ? "" : farmerContext.trim();
-        String query = String.join(" ", "Karnataka", crop, growthStage, symptoms, context).trim();
+        String query = String.join(" ", "Karnataka", crop, growthStage, symptoms).trim();
 
         try {
             Filter.Expression cropFilter = new FilterExpressionBuilder().eq("crop", crop).build();

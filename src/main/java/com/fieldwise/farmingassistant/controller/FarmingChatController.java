@@ -25,8 +25,6 @@ public class FarmingChatController {
     private static final int MAX_CROP_LENGTH = 50;
     private static final int MAX_STAGE_LENGTH = 50;
     private static final int MAX_SYMPTOMS_LENGTH = 2000;
-    private static final int MAX_DISTRICT_LENGTH = 100;
-    private static final int MAX_CONTEXT_LENGTH = 500;
 
     private final OllamaService ollamaService;
 
@@ -87,31 +85,8 @@ public class FarmingChatController {
                     .body(FarmingChatResponse.error("Symptoms exceed maximum length of " + MAX_SYMPTOMS_LENGTH + " characters."));
         }
 
-        String district = trimOptional(request.district());
-        String soilConditions = trimOptional(request.soilConditions());
-        String recentWeather = trimOptional(request.recentWeather());
-        String irrigationDrainage = trimOptional(request.irrigationDrainage());
-        if (district.length() > MAX_DISTRICT_LENGTH) {
-            return ResponseEntity.badRequest()
-                    .body(FarmingChatResponse.error("District/taluk exceeds maximum length of " + MAX_DISTRICT_LENGTH + " characters."));
-        }
-        if (soilConditions.length() > MAX_CONTEXT_LENGTH) {
-            return ResponseEntity.badRequest()
-                    .body(FarmingChatResponse.error("Soil conditions exceed maximum length of " + MAX_CONTEXT_LENGTH + " characters."));
-        }
-        if (recentWeather.length() > MAX_CONTEXT_LENGTH) {
-            return ResponseEntity.badRequest()
-                    .body(FarmingChatResponse.error("Recent weather exceeds maximum length of " + MAX_CONTEXT_LENGTH + " characters."));
-        }
-        if (irrigationDrainage.length() > MAX_CONTEXT_LENGTH) {
-            return ResponseEntity.badRequest()
-                    .body(FarmingChatResponse.error("Irrigation/drainage details exceed maximum length of " + MAX_CONTEXT_LENGTH + " characters."));
-        }
-
-        String farmerContext = buildFarmerContext(district, soilConditions, recentWeather, irrigationDrainage);
-
         try {
-            String advice = ollamaService.generateFarmingAdvice(matchedCrop, growthStage, symptoms, farmerContext);
+            String advice = ollamaService.generateFarmingAdvice(matchedCrop, growthStage, symptoms);
             return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice));
         } catch (OllamaUnavailableException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -119,33 +94,6 @@ public class FarmingChatController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(FarmingChatResponse.error("Failed to generate farming advice: " + e.getMessage()));
-        }
-    }
-
-    private static String trimOptional(String value) {
-        return value == null ? "" : value.trim();
-    }
-
-    private static String buildFarmerContext(
-            String district,
-            String soilConditions,
-            String recentWeather,
-            String irrigationDrainage
-    ) {
-        StringBuilder context = new StringBuilder();
-        appendContext(context, "District/taluk", district);
-        appendContext(context, "Soil or soil-test details", soilConditions);
-        appendContext(context, "Recent weather", recentWeather);
-        appendContext(context, "Irrigation/drainage", irrigationDrainage);
-        return context.toString();
-    }
-
-    private static void appendContext(StringBuilder context, String label, String value) {
-        if (!value.isBlank()) {
-            if (!context.isEmpty()) {
-                context.append('\n');
-            }
-            context.append(label).append(": ").append(value);
         }
     }
 }

@@ -48,7 +48,7 @@ class FarmingChatControllerTest {
     @DisplayName("Should return 200 OK with advice for valid crop Arecanut")
     void testValidCropArecanut() throws Exception {
         String mockAdvice = "1. Crop and observations\nArecanut yellowing.\n2. Possible causes\nNutrient imbalance.";
-        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are turning yellow"), eq("")))
+        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are turning yellow")))
                 .thenReturn(mockAdvice);
 
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are turning yellow");
@@ -66,7 +66,7 @@ class FarmingChatControllerTest {
     @Test
     @DisplayName("Should return 200 OK for valid crop Cocoa (case-insensitive)")
     void testValidCropCocoaCaseInsensitive() throws Exception {
-        when(ollamaService.generateFarmingAdvice(eq("Cocoa"), anyString(), anyString(), anyString()))
+        when(ollamaService.generateFarmingAdvice(eq("Cocoa"), anyString(), anyString()))
                 .thenReturn("Cocoa advice");
 
         FarmingChatRequest request = new FarmingChatRequest("cocoa", "Fruiting", "Black pods observed");
@@ -82,7 +82,7 @@ class FarmingChatControllerTest {
     @Test
     @DisplayName("Should return 200 OK for valid crop Pepper")
     void testValidCropPepper() throws Exception {
-        when(ollamaService.generateFarmingAdvice(eq("Pepper"), anyString(), anyString(), anyString()))
+        when(ollamaService.generateFarmingAdvice(eq("Pepper"), anyString(), anyString()))
                 .thenReturn("Pepper advice");
 
         FarmingChatRequest request = new FarmingChatRequest("Pepper", "Flowering", "Spike shedding observed");
@@ -93,44 +93,6 @@ class FarmingChatControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.crop").value("Pepper"));
-    }
-
-    @Test
-    @DisplayName("Should pass optional Karnataka farm context to the advisory service")
-    void testOptionalFarmerContextIsPassedToAdvice() throws Exception {
-        String context = "District/taluk: Puttur\nSoil or soil-test details: Laterite soil\nRecent weather: Heavy rain this week";
-        when(ollamaService.generateFarmingAdvice(
-                eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow"), eq(context)))
-                .thenReturn("Context-aware advice");
-
-        FarmingChatRequest request = new FarmingChatRequest(
-                "Arecanut",
-                "Vegetative",
-                "Leaves are yellow",
-                " Puttur ",
-                " Laterite soil ",
-                " Heavy rain this week ",
-                " "
-        );
-
-        mockMvc.perform(post("/api/chat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.response").value("Context-aware advice"));
-    }
-
-    @Test
-    @DisplayName("Should reject oversized optional soil context")
-    void testSoilContextExceedsMaximumLength() throws Exception {
-        FarmingChatRequest request = new FarmingChatRequest(
-                "Arecanut", "Vegetative", "Leaves are yellow", null, "s".repeat(501), null, null);
-
-        mockMvc.perform(post("/api/chat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Soil conditions exceed maximum length of 500 characters."));
     }
 
     @Test
@@ -149,7 +111,7 @@ class FarmingChatControllerTest {
     @Test
     @DisplayName("Should return 400 Bad Request for unsupported crop Wheat")
     void testUnsupportedCropWheat() throws Exception {
-        FarmingChatRequest request = new FarmingChatRequest("Wheat", "Seedling", "Brown spots");
+        FarmingChatRequest request = new FarmingChatRequest("Wheat", "Seedling", "Brown rust on leaves");
 
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -160,22 +122,9 @@ class FarmingChatControllerTest {
     }
 
     @Test
-    @DisplayName("Should reject bell pepper because Pepper means Black Pepper")
-    void testUnsupportedBellPepper() throws Exception {
-        FarmingChatRequest request = new FarmingChatRequest("Bell Pepper", "Vegetative", "Leaves have spots");
-
-        mockMvc.perform(post("/api/chat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value("ERROR"))
-                .andExpect(jsonPath("$.error").value("Unsupported crop: 'Bell Pepper'. FieldWise only supports Arecanut, Cocoa, and Black Pepper."));
-    }
-
-    @Test
-    @DisplayName("Should return 400 Bad Request when crop is blank")
-    void testBlankCrop() throws Exception {
-        FarmingChatRequest request = new FarmingChatRequest("  ", "Vegetative", "Leaves dropping");
+    @DisplayName("Should return 400 Bad Request for null crop")
+    void testNullCrop() throws Exception {
+        FarmingChatRequest request = new FarmingChatRequest(null, "Vegetative", "Leaves turning yellow");
 
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -186,9 +135,22 @@ class FarmingChatControllerTest {
     }
 
     @Test
-    @DisplayName("Should return 400 Bad Request when growth stage is blank")
-    void testBlankGrowthStage() throws Exception {
-        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "  ", "Leaves dropping");
+    @DisplayName("Should return 400 Bad Request for blank crop")
+    void testBlankCrop() throws Exception {
+        FarmingChatRequest request = new FarmingChatRequest("   ", "Vegetative", "Leaves turning yellow");
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Crop must not be blank."));
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request for null growthStage")
+    void testNullGrowthStage() throws Exception {
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", null, "Leaves turning yellow");
 
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -199,7 +161,33 @@ class FarmingChatControllerTest {
     }
 
     @Test
-    @DisplayName("Should return 400 Bad Request when symptoms are blank")
+    @DisplayName("Should return 400 Bad Request for blank growthStage")
+    void testBlankGrowthStage() throws Exception {
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "   ", "Leaves turning yellow");
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Growth stage must not be blank."));
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request for null symptoms")
+    void testNullSymptoms() throws Exception {
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", null);
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Symptoms must not be blank."));
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request for blank symptoms")
     void testBlankSymptoms() throws Exception {
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "   ");
 
@@ -212,9 +200,37 @@ class FarmingChatControllerTest {
     }
 
     @Test
+    @DisplayName("Should return 400 Bad Request when crop exceeds maximum length")
+    void testCropExceedsMaxLength() throws Exception {
+        String longCrop = "A".repeat(51);
+        FarmingChatRequest request = new FarmingChatRequest(longCrop, "Vegetative", "Yellow leaves");
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Crop name exceeds maximum length of 50 characters."));
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request when growthStage exceeds maximum length")
+    void testGrowthStageExceedsMaxLength() throws Exception {
+        String longStage = "S".repeat(51);
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", longStage, "Yellow leaves");
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Growth stage exceeds maximum length of 50 characters."));
+    }
+
+    @Test
     @DisplayName("Should return 400 Bad Request when symptoms exceed maximum length")
     void testSymptomsExceedMaxLength() throws Exception {
-        String longSymptoms = "a".repeat(2001);
+        String longSymptoms = "X".repeat(2001);
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", longSymptoms);
 
         mockMvc.perform(post("/api/chat")
@@ -226,12 +242,12 @@ class FarmingChatControllerTest {
     }
 
     @Test
-    @DisplayName("Should return 503 Service Unavailable when Ollama is unreachable")
+    @DisplayName("Should return 503 SERVICE_UNAVAILABLE when Ollama is not running")
     void testOllamaUnavailable() throws Exception {
-        when(ollamaService.generateFarmingAdvice(anyString(), anyString(), anyString(), anyString()))
+        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
                 .thenThrow(new OllamaUnavailableException("Ollama is not running. Start it with: ollama serve"));
 
-        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are turning yellow");
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are yellow");
 
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -239,5 +255,21 @@ class FarmingChatControllerTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.error").value("Ollama is not running. Start it with: ollama serve"));
+    }
+
+    @Test
+    @DisplayName("Should return 500 INTERNAL_SERVER_ERROR for unexpected runtime exceptions")
+    void testUnexpectedException() throws Exception {
+        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
+                .thenThrow(new RuntimeException("Something broke unexpectedly"));
+
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are yellow");
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Failed to generate farming advice: Something broke unexpectedly"));
     }
 }

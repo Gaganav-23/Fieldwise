@@ -6,13 +6,6 @@ package com.fieldwise.farmingassistant.model;
 public record FarmingChatRequest(
         String crop,
         String growthStage,
-        String symptoms,
-        String district,
-        String soilConditions,
-        String recentWeather,
-        String irrigationDrainage
+        String symptoms
 ) {
-    public FarmingChatRequest(String crop, String growthStage, String symptoms) {
-        this(crop, growthStage, symptoms, null, null, null, null);
-    }
 }
