@@ -62,6 +62,13 @@
 			<artifactId>spring-ai-vector-store</artifactId>
 		</dependency>
 
+		<!-- Apache Commons CSV for robust RFC 4180 CSV parsing -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+			<version>1.12.0</version>
+		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>

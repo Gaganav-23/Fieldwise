@@ -74,7 +74,7 @@ class KnowledgeBaseServiceTest {
         ArgumentCaptor<SearchRequest> captor = ArgumentCaptor.forClass(SearchRequest.class);
         verify(vectorStore).similaritySearch(captor.capture());
         SearchRequest request = captor.getValue();
-        assertTrue(request.getQuery().contains("Karnataka"));
+        assertFalse(request.getQuery().contains("Karnataka"), "Search query must not force Karnataka prefix");
         assertTrue(request.getQuery().contains("Arecanut"));
         assertTrue(request.hasFilterExpression(), "SearchRequest must have a crop filter expression");
     }
@@ -93,8 +93,8 @@ class KnowledgeBaseServiceTest {
     }
 
     @Test
-    @DisplayName("Should include Karnataka, crop, stage, and symptoms in semantic search query")
-    void testRetrievalQueryIncludesKarnatakaCropStageAndSymptoms() {
+    @DisplayName("Should include crop, stage, and symptoms in semantic search query without forced region")
+    void testRetrievalQueryIncludesCropStageAndSymptomsWithoutForcedRegion() {
         knowledgeBaseService.setIndexed(true, 42);
         Document arecaDoc = new Document("ARECANUT-DISEASE-001", "Koleroga details", Map.of("crop", "Arecanut"));
         when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(arecaDoc));
@@ -109,7 +109,7 @@ class KnowledgeBaseServiceTest {
         ArgumentCaptor<SearchRequest> captor = ArgumentCaptor.forClass(SearchRequest.class);
         verify(vectorStore).similaritySearch(captor.capture());
         String query = captor.getValue().getQuery();
-        assertTrue(query.contains("Karnataka"));
+        assertFalse(query.contains("Karnataka"), "Search query must not force Karnataka prefix");
         assertTrue(query.contains("Arecanut"));
         assertTrue(query.contains("Fruiting"));
         assertTrue(query.contains("Nuts are falling"));
@@ -159,5 +159,22 @@ class KnowledgeBaseServiceTest {
     void testUnindexedStoreThrowsException() {
         assertThrows(IllegalStateException.class, () ->
                 knowledgeBaseService.retrieveEvidence("Pepper", "Vegetative", "Leaf yellowing", 3));
+    }
+
+    @Test
+    @DisplayName("Focused test: Runtime discovery requests CSV resources only and never loads TXT files")
+    void testRuntimeDiscoveryRequestsOnlyCsvResources() throws Exception {
+        org.springframework.core.io.support.ResourcePatternResolver mockResolver =
+                mock(org.springframework.core.io.support.ResourcePatternResolver.class);
+        when(mockResolver.getResources(KnowledgeBaseService.KB_RESOURCE_PATTERN))
+                .thenReturn(new org.springframework.core.io.Resource[0]);
+
+        KnowledgeBaseService serviceWithMockResolver = new KnowledgeBaseService(vectorStore, parser, mockResolver);
+        serviceWithMockResolver.indexOnStartup();
+
+        // Must request the CSV pattern
+        verify(mockResolver).getResources(KnowledgeBaseService.KB_RESOURCE_PATTERN);
+        // Must NEVER request TXT files
+        verify(mockResolver, never()).getResources(argThat(p -> p != null && p.contains(".txt")));
     }
 }

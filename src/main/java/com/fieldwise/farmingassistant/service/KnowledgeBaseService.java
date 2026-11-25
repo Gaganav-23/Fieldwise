@@ -16,6 +16,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,6 +27,8 @@ import java.util.List;
 public class KnowledgeBaseService {
 
     private static final Logger logger = LoggerFactory.getLogger(KnowledgeBaseService.class);
+
+    public static final String KB_RESOURCE_PATTERN = "classpath*:data/farming-kb/**/*.csv";
 
     private final VectorStore vectorStore;
     private final KnowledgeBaseParser parser;
@@ -50,13 +53,14 @@ public class KnowledgeBaseService {
     }
 
     /**
-     * Indexes the knowledge base once at application startup.
+     * Indexes the knowledge base once at application startup using only CSV datasets.
+     * Runtime discovery strictly searches only for CSV files under data/farming-kb.
      */
     @EventListener(ApplicationReadyEvent.class)
     public void indexOnStartup() {
         try {
-            logger.info("Initializing FieldWise knowledge base from classpath...");
-            Resource[] resources = resourceResolver.getResources("classpath*:data/farming-kb/**/*.txt");
+            logger.info("Initializing FieldWise knowledge base from classpath (CSV only)...");
+            Resource[] resources = resourceResolver.getResources(KB_RESOURCE_PATTERN);
             List<KnowledgeRecord> records = parser.parseAll(resources);
 
             List<Document> documents = records.stream()
@@ -106,7 +110,7 @@ public class KnowledgeBaseService {
             throw new IllegalStateException("Knowledge base has not been indexed yet.");
         }
 
-        String query = String.join(" ", "Karnataka", crop, growthStage, symptoms).trim();
+        String query = String.join(" ", crop, growthStage, symptoms).trim();
 
         try {
             Filter.Expression cropFilter = new FilterExpressionBuilder().eq("crop", crop).build();

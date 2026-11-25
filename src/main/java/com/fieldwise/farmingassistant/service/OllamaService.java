@@ -117,28 +117,38 @@ public class OllamaService {
                 java.util.Map<String, Object> meta = doc.getMetadata() != null ? doc.getMetadata() : java.util.Collections.emptyMap();
                 String topic = String.valueOf(meta.getOrDefault("topic", "not stated"));
                 String region = String.valueOf(meta.getOrDefault("applicableRegion", "not stated"));
-                String karnatakaApplicability = String.valueOf(meta.getOrDefault("karnatakaApplicability", "not stated"));
+                String applicabilityScope = String.valueOf(meta.getOrDefault("applicabilityScope", "not stated"));
                 String sourceOrg = String.valueOf(meta.getOrDefault("sourceOrganization", "not stated"));
                 String docTitle = String.valueOf(meta.getOrDefault("documentTitle", "not stated"));
                 String url = String.valueOf(meta.getOrDefault("url", "not stated"));
                 String evidenceStatus = String.valueOf(meta.getOrDefault("evidenceStatus", "not stated"));
+                String labelVerification = String.valueOf(meta.getOrDefault("labelVerificationStatus", "not stated"));
+                String verificationNotes = String.valueOf(meta.getOrDefault("verificationNotes", "not stated"));
 
                 evidenceBlock.append("\n=== RECORD [").append(id).append("] ===\n");
                 evidenceBlock.append("Record ID: ").append(id).append("\n");
                 evidenceBlock.append("Crop: ").append(crop).append("\n");
                 evidenceBlock.append("Topic: ").append(topic).append("\n");
                 evidenceBlock.append("Applicable Region: ").append(region).append("\n");
-                evidenceBlock.append("Karnataka Applicability: ").append(karnatakaApplicability).append("\n");
+                if (!applicabilityScope.equals("not stated")) {
+                    evidenceBlock.append("Applicability Scope: ").append(applicabilityScope).append("\n");
+                }
                 evidenceBlock.append("Source Organization: ").append(sourceOrg).append("\n");
                 evidenceBlock.append("Document Title: ").append(docTitle).append("\n");
                 evidenceBlock.append("URL: ").append(url).append("\n");
                 evidenceBlock.append("Evidence Status: ").append(evidenceStatus).append("\n");
+                if (!labelVerification.equals("not stated")) {
+                    evidenceBlock.append("Label Verification Status: ").append(labelVerification).append("\n");
+                }
+                if (!verificationNotes.equals("not stated")) {
+                    evidenceBlock.append("Verification Notes: ").append(verificationNotes).append("\n");
+                }
                 evidenceBlock.append("Record Text:\n").append(doc.getText()).append("\n");
                 evidenceBlock.append("=== END RECORD [").append(id).append("] ===\n");
             }
 
             return """
-                You are FieldWise, an AI sustainable farming assistant specializing exclusively in Arecanut, Cocoa, and Black Pepper (Piper nigrum) in Karnataka, India.
+                You are FieldWise, an AI sustainable farming assistant specializing exclusively in Arecanut, Cocoa, and Black Pepper (Piper nigrum).
                 Note: Pepper means Black Pepper (Piper nigrum), not bell pepper (Capsicum).
 
                 Task:
@@ -183,7 +193,7 @@ public class OllamaService {
 
         // Case 2: No relevant records retrieved
         return """
-            You are FieldWise, an AI sustainable farming assistant specializing exclusively in Arecanut, Cocoa, and Black Pepper (Piper nigrum) in Karnataka, India.
+            You are FieldWise, an AI sustainable farming assistant specializing exclusively in Arecanut, Cocoa, and Black Pepper (Piper nigrum).
             Note: Pepper means Black Pepper (Piper nigrum), not bell pepper (Capsicum).
 
             Task:
@@ -248,6 +258,9 @@ public class OllamaService {
                     || trimmed.startsWith("Document Title:")
                     || trimmed.startsWith("Source Organization:")
                     || trimmed.startsWith("Evidence Status:")
+                    || trimmed.startsWith("Label Verification Status:")
+                    || trimmed.startsWith("Verification Notes:")
+                    || trimmed.startsWith("Applicability Scope:")
                     || (trimmed.startsWith("URL:") && trimmed.contains("http"))
                     || trimmed.matches("^\\[[A-Z]+-[A-Z]+-\\d+\\]$")) {
                 continue;

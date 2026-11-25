@@ -84,7 +84,7 @@ public class OllamaVisionService {
      */
     public String buildVisionPrompt(String crop, String growthStage) {
         return """
-            You are an agricultural visual inspection assistant for a Karnataka farming diagnostic tool.
+            You are an agricultural visual inspection assistant for a sustainable farming diagnostic tool.
             The farmer selected Crop: %s (Growth Stage: %s).
 
             Analyze this image strictly according to these rules:

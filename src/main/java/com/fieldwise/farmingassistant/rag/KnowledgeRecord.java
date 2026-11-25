@@ -13,7 +13,6 @@ public record KnowledgeRecord(
         String crop,
         String topic,
         String applicableRegion,
-        String karnatakaApplicability,
         String sourceOrganization,
         String documentTitle,
         String url,
@@ -30,7 +29,6 @@ public record KnowledgeRecord(
         meta.put("crop", crop);
         meta.put("topic", topic);
         meta.put("applicableRegion", applicableRegion);
-        meta.put("karnatakaApplicability", karnatakaApplicability);
         meta.put("sourceOrganization", sourceOrganization);
         meta.put("documentTitle", documentTitle);
         meta.put("url", url);

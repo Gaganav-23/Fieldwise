@@ -49,8 +49,8 @@ class OllamaServiceRagPromptTest {
                         "recordId", "ARECANUT-DISEASE-003",
                         "crop", "Arecanut",
                         "topic", "Yellow Leaf Disease (YLD)",
-                        "applicableRegion", "Reported in Karnataka arecanut areas including Sullia, Puttur, and Chikkamagaluru",
-                        "karnatakaApplicability", "Karnataka occurrence is reported in this record; confirm current presence locally.",
+                        "applicableRegion", "Reported in arecanut areas including Sullia, Puttur, and Chikkamagaluru",
+                        "applicabilityScope", "Occurrence is reported in this record; confirm current presence locally.",
                         "sourceOrganization", "Kerala Agricultural University (KAU) / ICAR-CPCRI",
                         "documentTitle", "Arecanut Yellow Leaf Disease, Technical Bulletin 39",
                         "url", "https://cpcri.gov.in/filemgr/webfs/publication/CP2809.pdf",
@@ -66,8 +66,8 @@ class OllamaServiceRagPromptTest {
         assertTrue(prompt.contains("Kerala Agricultural University (KAU) / ICAR-CPCRI"), "Prompt must retain source organization in internal evidence context");
         assertTrue(prompt.contains("https://cpcri.gov.in/filemgr/webfs/publication/CP2809.pdf"), "Prompt must retain URL in internal evidence context");
         assertTrue(prompt.contains("verified from ICAR-CPCRI / KAU bulletin"), "Prompt must retain evidence status in internal evidence context");
-        assertTrue(prompt.contains("Karnataka occurrence is reported in this record; confirm current presence locally."),
-                "Prompt must retain Karnataka applicability classification in internal evidence context");
+        assertTrue(prompt.contains("Occurrence is reported in this record; confirm current presence locally."),
+                "Prompt must retain applicability scope in internal evidence context");
         assertTrue(prompt.contains("Candidatus Phytoplasma"), "Prompt must retain record content");
 
         // 2. Report constraints must strictly forbid citations, record IDs, evidence status labels, and verification wording
@@ -224,6 +224,9 @@ class OllamaServiceRagPromptTest {
                 Source Organization: ICAR-CPCRI
                 URL: https://cpcri.gov.in/cocoa
                 Evidence Status: Verified
+                Label Verification Status: Requires CIB&RC check
+                Verification Notes: Field trial observation
+                Applicability Scope: Humid cocoa tracts
                 [COCOA-DISEASE-001]
                 """;
 
@@ -236,6 +239,36 @@ class OllamaServiceRagPromptTest {
         assertFalse(cleaned.contains("Source Organization:"));
         assertFalse(cleaned.contains("URL:"));
         assertFalse(cleaned.contains("Evidence Status:"));
+        assertFalse(cleaned.contains("Label Verification Status:"));
+        assertFalse(cleaned.contains("Verification Notes:"));
+        assertFalse(cleaned.contains("Applicability Scope:"));
         assertFalse(cleaned.contains("[COCOA-DISEASE-001]"));
+    }
+
+    @Test
+    @DisplayName("Focused test: Verification notes and label verification status are presented under separate labels in internal evidence prompt")
+    void testPromptPresentsVerificationNotesUnderSeparateLabel() {
+        Document doc = new Document(
+                "TEST-RECORD-001",
+                "Record content about disease management.",
+                Map.of(
+                        "recordId", "TEST-RECORD-001",
+                        "crop", "Cocoa",
+                        "topic", "Black Pod Rot",
+                        "labelVerificationStatus", "Requires CIB&RC label check",
+                        "verificationNotes", "Field observations validated in trial plots",
+                        "sourceOrganization", "ICAR-CPCRI",
+                        "documentTitle", "Cocoa Diseases",
+                        "url", "https://cpcri.gov.in",
+                        "evidenceStatus", "Documented"
+                )
+        );
+
+        String prompt = ollamaService.buildRagFarmingPrompt("Cocoa", "Fruiting", "Black pods", List.of(doc));
+
+        assertTrue(prompt.contains("Label Verification Status: Requires CIB&RC label check"),
+                "Prompt must present label verification status under 'Label Verification Status' label");
+        assertTrue(prompt.contains("Verification Notes: Field observations validated in trial plots"),
+                "Prompt must present verification notes under separate 'Verification Notes' label");
     }
 }
