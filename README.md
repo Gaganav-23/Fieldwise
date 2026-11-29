@@ -1,14 +1,15 @@
 # FieldWise
 
-FieldWise is an AI-assisted agricultural advisory web application for **Arecanut, Cocoa, and Black Pepper**. It combines text queries and crop/leaf image scanning with local vision models and retrieval-augmented generation to produce structured, evidence-grounded advice.
+FieldWise is an AI-assisted agricultural advisory web application for **Arecanut, Cocoa, and Black Pepper**. It combines text queries and crop/leaf image scanning with Google Gemini multimodal vision and retrieval-augmented generation (RAG) to produce structured, evidence-grounded advice.
 
 ## Features
 
 - Text-based agricultural consultations
 - Crop and leaf image scanning
-- Visual inspection with the Moondream Ollama model
+- Visual inspection with Google Gemini (`gemini-3.5-flash-lite`)
 - Structured seven-section advisory reports
-- Crop-specific retrieval over an in-memory vector store
+- Crop-specific retrieval over a disk-cached Spring AI `SimpleVectorStore`
+- SHA-256 corpus/model fingerprinting so cached embeddings load from disk with zero embedding API calls when unchanged
 - CSV-only runtime knowledge base
 - Separate coverage for diseases, cultivation, pests, nutrition, and irrigation
 - Defensive cross-crop filtering
@@ -22,14 +23,11 @@ FieldWise is an AI-assisted agricultural advisory web application for **Arecanut
 
 - Java 21
 - Spring Boot 4.1.2
-- Spring AI 2.0.0
-- Ollama
-- Moondream vision model
-- `llama3.2:3b` advisory model
-- `nomic-embed-text:latest` embedding model
-- Google Gemini integration for setup verification
-- Apache Commons CSV
-- Spring AI `SimpleVectorStore`
+- Spring AI 2.0.0 (Google GenAI Chat & Text Embeddings)
+- `gemini-3.5-flash-lite` chat and multimodal vision model
+- `gemini-embedding-2` (768 dimensions) text embedding model
+- Apache Commons CSV 1.12.0
+- Spring AI `SimpleVectorStore` with local JSON + SHA-256 disk cache
 - Thymeleaf
 - HTML, CSS, and JavaScript
 - Maven
@@ -60,14 +58,14 @@ Web browser
   -> Thymeleaf interface
   -> Spring Boot REST controller
   -> Text query or image upload
-  -> Moondream visual inspection, if an image is supplied
-  -> CSV knowledge-base indexing
+  -> Gemini multimodal visual inspection, if an image is supplied
+  -> CSV knowledge-base indexing (persisted to .fieldwise-cache via SHA-256 fingerprint)
   -> Crop-filtered vector similarity search
-  -> Ollama llama3.2:3b advisory generation
+  -> Gemini advisory generation (gemini-3.5-flash-lite)
   -> Seven-section farmer-facing report
 ```
 
-Knowledge records are embedded into an in-memory Spring AI vector store at application startup. Retrieval is filtered by the selected crop, and a secondary check prevents cross-crop documents from reaching the advisory model.
+Knowledge records are embedded into a Spring AI `SimpleVectorStore` at application startup and persisted locally under `.fieldwise-cache/` (`vector-store.json` + `vector-store.sha256`). On the very first cold boot (or whenever CSV files or the embedding model change), `KnowledgeBaseService` embeds records in rate-limited chunks of 12 with a 65-second pause between chunks (~4 minutes total) and 429 retry handling to respect Gemini's 15 RPM embedding quota. All subsequent restarts with unchanged CSVs and embedding model load directly from disk in under a second with zero embedding API calls. Retrieval is filtered by the selected crop, and a secondary check prevents cross-crop documents from reaching the advisory model.
 
 ## API Endpoints
 
@@ -76,7 +74,7 @@ Knowledge records are embedded into an in-memory Spring AI vector store at appli
 | `GET` | `/` | Render the web application |
 | `POST` | `/api/chat` | Submit a text-based farming query |
 | `POST` | `/api/scan` | Submit a crop query with an image |
-| `GET` | `/setup/verify` | Verify the Gemini setup |
+| `GET` | `/setup/verify` | Verify the Gemini API setup |
 
 ### Text chat request
 
@@ -102,21 +100,13 @@ Knowledge records are embedded into an in-memory Spring AI vector store at appli
 ### Prerequisites
 
 - Java 21
-- Ollama
+- Google Gemini API key (`GEMINI_API_KEY`)
 - Maven Wrapper
 
-Start Ollama and install the required models:
+Set your Gemini API key and start the application:
 
 ```powershell
-ollama serve
-ollama pull llama3.2:3b
-ollama pull nomic-embed-text:latest
-ollama pull moondream:latest
-```
-
-Start the application:
-
-```powershell
+$env:GEMINI_API_KEY="your-gemini-api-key"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -134,7 +124,7 @@ Run the complete Maven test suite:
 .\mvnw.cmd test
 ```
 
-The tests cover CSV parsing and metadata mapping, CSV-only corpus discovery, crop-filtered retrieval, chat and scan controllers, vision prompts, image validation, RAG prompts, and application startup indexing.
+The tests cover CSV parsing and metadata mapping, CSV-only corpus discovery, `SimpleVectorStore` disk caching and SHA-256 invalidation, crop-filtered retrieval, chat and scan controllers, vision prompts, image validation, RAG prompts, and application startup indexing.
 
 ## Safety and Limitations
 
@@ -149,8 +139,8 @@ FieldWise is a decision-support application, not a replacement for an agricultur
 
 ## Resume Summary
 
-Developed FieldWise, a Java 21 and Spring AI agricultural advisory platform for Arecanut, Cocoa, and Black Pepper. Integrated Ollama language and vision models with a 54-record CSV knowledge base, crop-filtered RAG retrieval, in-memory vector indexing, image scanning, structured reporting, and automated JUnit coverage.
+Developed FieldWise, a Java 21 and Spring AI agricultural advisory platform for Arecanut, Cocoa, and Black Pepper. Integrated Google Gemini multimodal vision and language models with a 54-record CSV knowledge base, crop-filtered RAG retrieval, SHA-256-cached `SimpleVectorStore` persistence, image scanning, structured reporting, and automated JUnit coverage.
 
 ## Resume Bullet
 
-Built a Spring Boot agricultural assistant combining Moondream image analysis, Ollama language models, CSV-based RAG, crop-specific retrieval, image validation, and structured advisory reports for Arecanut, Cocoa, and Black Pepper.
+Built a Spring Boot agricultural assistant combining Google Gemini multimodal image analysis, RAG over a 54-record CSV knowledge base, disk-cached vector indexing, crop-specific retrieval, image validation, and structured advisory reports for Arecanut, Cocoa, and Black Pepper.

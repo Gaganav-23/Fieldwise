@@ -2,8 +2,8 @@ package com.fieldwise.farmingassistant.controller;
 
 import com.fieldwise.farmingassistant.model.FarmingChatRequest;
 import com.fieldwise.farmingassistant.model.FarmingChatResponse;
-import com.fieldwise.farmingassistant.service.OllamaService;
-import com.fieldwise.farmingassistant.service.OllamaService.OllamaUnavailableException;
+import com.fieldwise.farmingassistant.service.GeminiAdvisoryService;
+import com.fieldwise.farmingassistant.service.GeminiApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Set;
 
 /**
- * Module 3 — Homepage chat endpoint connecting to Ollama.
+ * Homepage chat endpoint connecting to Google Gemini with crop-filtered RAG.
  * POST /api/chat
  */
 @RestController
@@ -26,10 +26,10 @@ public class FarmingChatController {
     private static final int MAX_STAGE_LENGTH = 50;
     private static final int MAX_SYMPTOMS_LENGTH = 2000;
 
-    private final OllamaService ollamaService;
+    private final GeminiAdvisoryService advisoryService;
 
-    public FarmingChatController(OllamaService ollamaService) {
-        this.ollamaService = ollamaService;
+    public FarmingChatController(GeminiAdvisoryService advisoryService) {
+        this.advisoryService = advisoryService;
     }
 
     @PostMapping
@@ -86,10 +86,10 @@ public class FarmingChatController {
         }
 
         try {
-            String advice = ollamaService.generateFarmingAdvice(matchedCrop, growthStage, symptoms);
+            String advice = advisoryService.generateFarmingAdvice(matchedCrop, growthStage, symptoms);
             return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice));
-        } catch (OllamaUnavailableException e) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+        } catch (GeminiApiException e) {
+            return ResponseEntity.status(e.getStatus())
                     .body(FarmingChatResponse.error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

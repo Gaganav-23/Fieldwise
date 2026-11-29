@@ -149,7 +149,7 @@ form.addEventListener('submit', async event => {
         responseCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     } catch (err) {
-        showError('Unable to connect to the server. Please ensure the backend is running and Ollama is available.');
+        showError('Unable to connect to the server. Please ensure the backend is running and Gemini API access is configured.');
     } finally {
         // Always restore the submit button after success or failure
         submitBtn.disabled = false;

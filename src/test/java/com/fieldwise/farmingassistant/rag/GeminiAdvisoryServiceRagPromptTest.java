@@ -1,42 +1,58 @@
 package com.fieldwise.farmingassistant.rag;
 
+import com.fieldwise.farmingassistant.service.GeminiAdvisoryService;
+import com.fieldwise.farmingassistant.service.GeminiApiException;
 import com.fieldwise.farmingassistant.service.KnowledgeBaseService;
-import com.fieldwise.farmingassistant.service.OllamaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClient.CallResponseSpec;
+import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.http.HttpStatus;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 /**
- * Module 5 — Unit tests for OllamaService RAG prompt generation.
- * Tests that retrieved evidence, hidden citations, empty-result behavior, cross-crop prevention,
- * and diagnostic safety are properly enforced in prompts.
- * Does not depend on Ollama or network.
+ * Unit tests for GeminiAdvisoryService RAG prompt generation, metadata sanitization, and API error handling.
+ * Does not depend on live Gemini API or network.
  */
 @ExtendWith(MockitoExtension.class)
-class OllamaServiceRagPromptTest {
+class GeminiAdvisoryServiceRagPromptTest {
 
     @Mock
     private ChatClient chatClient;
 
     @Mock
+    private ChatClient.Builder chatClientBuilder;
+
+    @Mock
+    private ChatClientRequestSpec requestSpec;
+
+    @Mock
+    private CallResponseSpec callResponseSpec;
+
+    @Mock
     private KnowledgeBaseService knowledgeBaseService;
 
-    private OllamaService ollamaService;
+    private GeminiAdvisoryService advisoryService;
 
     @BeforeEach
     void setUp() {
-        ollamaService = new OllamaService(chatClient, knowledgeBaseService);
+        advisoryService = new GeminiAdvisoryService(chatClient, knowledgeBaseService);
     }
 
     @Test
@@ -49,28 +65,26 @@ class OllamaServiceRagPromptTest {
                         "recordId", "ARECANUT-DISEASE-003",
                         "crop", "Arecanut",
                         "topic", "Yellow Leaf Disease (YLD)",
-                        "applicableRegion", "Reported in arecanut areas including Sullia, Puttur, and Chikkamagaluru",
-                        "applicabilityScope", "Occurrence is reported in this record; confirm current presence locally.",
+                        "applicableRegion", "not stated",
+                        "applicabilityScope", "Focuses on YLD symptom containment and palm care.",
                         "sourceOrganization", "Kerala Agricultural University (KAU) / ICAR-CPCRI",
                         "documentTitle", "Arecanut Yellow Leaf Disease, Technical Bulletin 39",
                         "url", "https://cpcri.gov.in/filemgr/webfs/publication/CP2809.pdf",
-                        "evidenceStatus", "verified from ICAR-CPCRI / KAU bulletin"
+                        "evidenceStatus", "Documented in ICAR-CPCRI extension guidance"
                 )
         );
 
-        String prompt = ollamaService.buildRagFarmingPrompt("Arecanut", "Vegetative", "Yellowing leaves with necrotic streaks", List.of(doc));
+        String prompt = advisoryService.buildRagFarmingPrompt("Arecanut", "Vegetative", "Yellowing leaves with necrotic streaks", List.of(doc));
 
-        // 1. Evidence record details must be retained internally in the evidence context
         assertTrue(prompt.contains("ARECANUT-DISEASE-003"), "Prompt must retain record ID in internal evidence context");
         assertTrue(prompt.contains("Arecanut Yellow Leaf Disease, Technical Bulletin 39"), "Prompt must retain document title in internal evidence context");
         assertTrue(prompt.contains("Kerala Agricultural University (KAU) / ICAR-CPCRI"), "Prompt must retain source organization in internal evidence context");
         assertTrue(prompt.contains("https://cpcri.gov.in/filemgr/webfs/publication/CP2809.pdf"), "Prompt must retain URL in internal evidence context");
-        assertTrue(prompt.contains("verified from ICAR-CPCRI / KAU bulletin"), "Prompt must retain evidence status in internal evidence context");
-        assertTrue(prompt.contains("Occurrence is reported in this record; confirm current presence locally."),
+        assertTrue(prompt.contains("Documented in ICAR-CPCRI extension guidance"), "Prompt must retain evidence status in internal evidence context");
+        assertTrue(prompt.contains("Focuses on YLD symptom containment and palm care."),
                 "Prompt must retain applicability scope in internal evidence context");
         assertTrue(prompt.contains("Candidatus Phytoplasma"), "Prompt must retain record content");
 
-        // 2. Report constraints must strictly forbid citations, record IDs, evidence status labels, and verification wording
         assertTrue(prompt.contains("DO NOT include any record IDs"),
                 "Prompt must instruct model not to include record IDs in the report");
         assertTrue(prompt.contains("DO NOT include source document titles, research organizations"),
@@ -84,18 +98,15 @@ class OllamaServiceRagPromptTest {
         assertFalse(prompt.contains("List the records actually used only in Section 7"),
                 "Prompt must NOT instruct listing records in Section 7");
 
-        // 3. Section 7 must communicate uncertainty in plain language without citations
         assertTrue(prompt.contains("7. Confidence and limitations"));
         assertTrue(prompt.contains("Communicate uncertainty in plain language about symptoms, image quality, and limits of visual assessment"),
                 "Section 7 must communicate uncertainty in plain language");
         assertTrue(prompt.contains("Do NOT expose citations, record IDs, document titles, URLs, source organizations, evidence-status labels, or regional verification phrases"),
                 "Section 7 must forbid exposing metadata or verification labels");
 
-        // 4. Must NOT claim that no records were retrieved when records ARE present
         assertFalse(prompt.contains("INSUFFICIENT VERIFIED EVIDENCE FOR THIS QUERY"),
                 "Prompt must not claim insufficient evidence when records are provided");
 
-        // 5. Must retain the exact 7 section headings
         assertTrue(prompt.contains("1. Crop and observations"));
         assertTrue(prompt.contains("2. Possible causes"));
         assertTrue(prompt.contains("3. Immediate checks"));
@@ -108,35 +119,21 @@ class OllamaServiceRagPromptTest {
     @Test
     @DisplayName("No relevant results: Prompt communicates limitations in plain language without saying records were or were not retrieved")
     void testPromptWithNoRelevantResultsCommunicatesLimitationWithoutExposingRetrievalDetails() {
-        String prompt = ollamaService.buildRagFarmingPrompt("Pepper", "Vegetative", "Unknown strange symptoms", Collections.emptyList());
+        String prompt = advisoryService.buildRagFarmingPrompt("Pepper", "Vegetative", "Unknown strange symptoms", Collections.emptyList());
 
-        // 1. Must flag lack of relevant evidence internally
         assertTrue(prompt.contains("[INSUFFICIENT VERIFIED EVIDENCE FOR THIS QUERY]"),
                 "Must flag absence of relevant records in internal evidence status");
-
-        // 2. Must strictly forbid mentioning retrieval statistics or internal database
         assertTrue(prompt.contains("DO NOT mention that \"0 records were retrieved\" or that \"records were not retrieved\""),
                 "Must forbid saying records were or were not retrieved");
         assertFalse(prompt.contains("0 records were retrieved from the knowledge base"),
                 "Prompt must not instruct model to state that 0 records were retrieved");
 
-        // 3. Must strictly forbid filling the gap with ungrounded agronomic advice
-        assertTrue(prompt.contains("NO UNGROUNDED AGRONOMIC ADVICE"),
-                "Must contain explicit heading forbidding ungrounded advice");
-        assertTrue(prompt.contains("You MUST NOT fill the knowledge gap with unverified agronomic advice"),
-                "Must strictly prohibit filling the gap with unverified advice");
-        assertTrue(prompt.contains("Do NOT guess or extrapolate possible causes from general knowledge"),
-                "Must prohibit guessing causes from general pre-training knowledge");
+        assertTrue(prompt.contains("NO UNGROUNDED AGRONOMIC ADVICE"));
+        assertTrue(prompt.contains("You MUST NOT fill the knowledge gap with unverified agronomic advice"));
+        assertTrue(prompt.contains("Do NOT guess or extrapolate possible causes from general knowledge"));
+        assertTrue(prompt.contains("Recommend consulting a local Krishi Vigyan Kendra (KVK)"));
+        assertTrue(prompt.contains("confidence is low due to limited matching evidence"));
 
-        // 4. Must instruct referring to Karnataka KVK / extension experts
-        assertTrue(prompt.contains("Recommend consulting a local Krishi Vigyan Kendra (KVK)"),
-                "Must instruct referring to Karnataka KVK or extension office");
-
-        // 5. Section 7 in plain language
-        assertTrue(prompt.contains("confidence is low due to limited matching evidence"),
-                "Must state low confidence in plain language");
-
-        // 6. Must retain the exact 7 section headings
         assertTrue(prompt.contains("1. Crop and observations"));
         assertTrue(prompt.contains("2. Possible causes"));
         assertTrue(prompt.contains("3. Immediate checks"));
@@ -159,17 +156,15 @@ class OllamaServiceRagPromptTest {
                         "sourceOrganization", "ICAR-CPCRI",
                         "documentTitle", "Mahali Bulletin",
                         "url", "https://cpcri.gov.in",
-                        "evidenceStatus", "verified"
+                        "evidenceStatus", "Documented"
                 )
         );
 
-        String prompt = ollamaService.buildRagFarmingPrompt("Arecanut", "Fruiting", "Fruit rot", List.of(arecaDoc));
+        String prompt = advisoryService.buildRagFarmingPrompt("Arecanut", "Fruiting", "Fruit rot", List.of(arecaDoc));
 
-        // Prompt must contain Arecanut record
         assertTrue(prompt.contains("ARECANUT-DISEASE-001"));
         assertTrue(prompt.contains("Arecanut"));
 
-        // Prompt must NOT contain Cocoa or Pepper record IDs or topics
         assertFalse(prompt.contains("COCOA-"), "Prompt must not contain Cocoa record IDs");
         assertFalse(prompt.contains("PEPPER-"), "Prompt must not contain Pepper record IDs");
         assertFalse(prompt.contains("Black Pod"), "Prompt must not contain Cocoa topics");
@@ -185,23 +180,17 @@ class OllamaServiceRagPromptTest {
         String visualObs = "Visible circular water-soaked lesions on green nut surfaces with white mycelial growth.";
         String farmerSymptoms = "Nuts are rotting and shedding in large numbers.";
 
-        String prompt = ollamaService.buildRagFarmingPrompt("Arecanut", "Fruiting", farmerSymptoms, visualObs, List.of(doc));
+        String prompt = advisoryService.buildRagFarmingPrompt("Arecanut", "Fruiting", farmerSymptoms, visualObs, List.of(doc));
 
-        // 1. Both farmer symptoms and visual observations must appear in the prompt
         assertTrue(prompt.contains(farmerSymptoms), "Prompt must include farmer-reported symptoms");
-        assertTrue(prompt.contains(visualObs), "Prompt must include Moondream visual observations");
+        assertTrue(prompt.contains(visualObs), "Prompt must include Gemini visual observations");
+        assertTrue(prompt.contains("Image Visual Inspection (from Gemini vision analysis):"));
+        assertFalse(prompt.contains("Moondream"), "Prompt must not reference Moondream");
 
-        // 2. Must instruct model to clearly distinguish visual observations from farmer symptoms
-        assertTrue(prompt.contains("Clearly distinguish visual observations from farmer-reported symptoms"),
-                "Must instruct distinguishing visual observations from farmer symptoms");
-        assertTrue(prompt.contains("Treat visual observations as scouting clues, NOT confirmed diagnoses"),
-                "Must treat visual observations as unconfirmed clues");
+        assertTrue(prompt.contains("Clearly distinguish visual observations from farmer-reported symptoms"));
+        assertTrue(prompt.contains("Treat visual observations as scouting clues, NOT confirmed diagnoses"));
+        assertTrue(prompt.contains("Summarize the crop, growth stage, reported symptoms, and image visual observations"));
 
-        // 3. Must instruct Section 1 to summarize both
-        assertTrue(prompt.contains("Summarize the crop, growth stage, reported symptoms, and image visual observations"),
-                "Must instruct Section 1 to summarize both sources");
-
-        // 4. Must preserve the exact 7 sections
         assertTrue(prompt.contains("1. Crop and observations"));
         assertTrue(prompt.contains("2. Possible causes"));
         assertTrue(prompt.contains("3. Immediate checks"));
@@ -212,41 +201,49 @@ class OllamaServiceRagPromptTest {
     }
 
     @Test
-    @DisplayName("Sanitizer: cleanFarmerFacingAdvice strips accidental metadata labels while preserving prose")
+    @DisplayName("Sanitizer: cleanFarmerFacingAdvice strips leaked metadata, standalone URLs, and bracketed record IDs")
     void testCleanFarmerFacingAdviceStripsLeakedMetadata() {
         String raw = """
                 **1. Crop and observations**
-                The crop is Cocoa.
+                The crop is Cocoa with dark pod lesions [COCO-001].
                 **7. Confidence and limitations**
                 A photograph alone cannot confirm a diagnosis. Consult an expert.
                 Record ID: [COCOA-DISEASE-001]
-                Document Title: Cocoa Diseases
+                - **Document Title:** Cocoa Diseases
                 Source Organization: ICAR-CPCRI
                 URL: https://cpcri.gov.in/cocoa
-                Evidence Status: Verified
+                https://cpcri.gov.in/standalone-url
+                Evidence Status: Documented
                 Label Verification Status: Requires CIB&RC check
                 Verification Notes: Field trial observation
                 Applicability Scope: Humid cocoa tracts
+                Applicable Region: not stated
                 [COCOA-DISEASE-001]
+                [AREC-001]
                 """;
 
-        String cleaned = OllamaService.cleanFarmerFacingAdvice(raw);
+        String cleaned = GeminiAdvisoryService.cleanFarmerFacingAdvice(raw);
 
         assertTrue(cleaned.contains("1. Crop and observations"));
+        assertTrue(cleaned.contains("The crop is Cocoa with dark pod lesions."));
         assertTrue(cleaned.contains("A photograph alone cannot confirm a diagnosis. Consult an expert."));
         assertFalse(cleaned.contains("Record ID:"));
         assertFalse(cleaned.contains("Document Title:"));
         assertFalse(cleaned.contains("Source Organization:"));
         assertFalse(cleaned.contains("URL:"));
+        assertFalse(cleaned.contains("https://cpcri.gov.in"));
         assertFalse(cleaned.contains("Evidence Status:"));
         assertFalse(cleaned.contains("Label Verification Status:"));
         assertFalse(cleaned.contains("Verification Notes:"));
         assertFalse(cleaned.contains("Applicability Scope:"));
+        assertFalse(cleaned.contains("Applicable Region:"));
         assertFalse(cleaned.contains("[COCOA-DISEASE-001]"));
+        assertFalse(cleaned.contains("[COCO-001]"));
+        assertFalse(cleaned.contains("[AREC-001]"));
     }
 
     @Test
-    @DisplayName("Focused test: Verification notes and label verification status are presented under separate labels in internal evidence prompt")
+    @DisplayName("Verification notes and label verification status are presented under separate labels in internal evidence prompt")
     void testPromptPresentsVerificationNotesUnderSeparateLabel() {
         Document doc = new Document(
                 "TEST-RECORD-001",
@@ -264,11 +261,60 @@ class OllamaServiceRagPromptTest {
                 )
         );
 
-        String prompt = ollamaService.buildRagFarmingPrompt("Cocoa", "Fruiting", "Black pods", List.of(doc));
+        String prompt = advisoryService.buildRagFarmingPrompt("Cocoa", "Fruiting", "Black pods", List.of(doc));
 
-        assertTrue(prompt.contains("Label Verification Status: Requires CIB&RC label check"),
-                "Prompt must present label verification status under 'Label Verification Status' label");
-        assertTrue(prompt.contains("Verification Notes: Field observations validated in trial plots"),
-                "Prompt must present verification notes under separate 'Verification Notes' label");
+        assertTrue(prompt.contains("Label Verification Status: Requires CIB&RC label check"));
+        assertTrue(prompt.contains("Verification Notes: Field observations validated in trial plots"));
+    }
+
+    @Test
+    @DisplayName("ask() uses GoogleGenAiChatOptions with temperature 0.3 and sensible maxOutputTokens")
+    void testAskUsesGoogleGenAiChatOptions() {
+        when(chatClient.prompt()).thenReturn(requestSpec);
+        when(requestSpec.options(any(GoogleGenAiChatOptions.Builder.class))).thenReturn(requestSpec);
+        when(requestSpec.user(anyString())).thenReturn(requestSpec);
+        when(requestSpec.call()).thenReturn(callResponseSpec);
+        when(callResponseSpec.content()).thenReturn("Structured advisory output");
+
+        String response = advisoryService.ask("Test prompt");
+
+        assertEquals("Structured advisory output", response);
+        ArgumentCaptor<GoogleGenAiChatOptions.Builder> optionsCaptor =
+                ArgumentCaptor.forClass(GoogleGenAiChatOptions.Builder.class);
+        verify(requestSpec).options(optionsCaptor.capture());
+        GoogleGenAiChatOptions built = optionsCaptor.getValue().build();
+        assertEquals(GeminiAdvisoryService.DEFAULT_CHAT_MODEL, built.getModel());
+        assertEquals(0.3, built.getTemperature());
+        assertEquals(GeminiAdvisoryService.DEFAULT_MAX_OUTPUT_TOKENS, built.getMaxOutputTokens());
+    }
+
+    @Test
+    @DisplayName("Should throw GeminiApiException (503) when GEMINI_API_KEY is missing")
+    void testMissingApiKeyThrowsGeminiApiException() {
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        GeminiAdvisoryService strictService = new GeminiAdvisoryService(
+                chatClientBuilder, knowledgeBaseService, "", "gemini-3.5-flash-lite", 0.3, 2048);
+
+        GeminiApiException ex = assertThrows(GeminiApiException.class, () ->
+                strictService.ask("Test prompt"));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.getStatus());
+        assertTrue(ex.getMessage().contains("GEMINI_API_KEY"));
+        verifyNoInteractions(chatClient);
+    }
+
+    @Test
+    @DisplayName("Should map 429 quota error to GeminiApiException with TOO_MANY_REQUESTS")
+    void testRateLimitErrorTranslated() {
+        when(chatClient.prompt()).thenReturn(requestSpec);
+        when(requestSpec.options(any(GoogleGenAiChatOptions.Builder.class))).thenReturn(requestSpec);
+        when(requestSpec.user(anyString())).thenReturn(requestSpec);
+        when(requestSpec.call()).thenThrow(new RuntimeException("HTTP 429 Too Many Requests: RESOURCE_EXHAUSTED"));
+
+        GeminiApiException ex = assertThrows(GeminiApiException.class, () ->
+                advisoryService.ask("Test prompt"));
+
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, ex.getStatus());
+        assertTrue(ex.getMessage().contains("429"));
     }
 }

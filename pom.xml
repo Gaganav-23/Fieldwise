@@ -44,16 +44,16 @@
 	</dependencyManagement>
 
 	<dependencies>
-		<!-- Spring AI - Google Gemini -->
+		<!-- Spring AI - Google Gemini Chat & Vision -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-google-genai</artifactId>
 		</dependency>
 
-		<!-- Spring AI - Ollama (local LLM) -->
+		<!-- Spring AI - Google Gemini Text Embeddings -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-model-ollama</artifactId>
+			<artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
 		</dependency>
 
 		<!-- Spring AI - Vector Store (SimpleVectorStore for in-memory RAG) -->

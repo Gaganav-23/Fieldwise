@@ -2,8 +2,8 @@ package com.fieldwise.farmingassistant.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fieldwise.farmingassistant.model.FarmingChatRequest;
-import com.fieldwise.farmingassistant.service.OllamaService;
-import com.fieldwise.farmingassistant.service.OllamaService.OllamaUnavailableException;
+import com.fieldwise.farmingassistant.service.GeminiAdvisoryService;
+import com.fieldwise.farmingassistant.service.GeminiApiException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -22,9 +23,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * Module 3 — Focused unit tests for FarmingChatController.
- * Tests valid crops, unsupported crops, invalid/missing fields, and Ollama failure handling.
- * Does NOT depend on a live Ollama server.
+ * Focused unit tests for FarmingChatController.
+ * Tests valid crops, unsupported crops, invalid/missing fields, and Gemini API failure handling.
+ * Does NOT depend on live Gemini API or network.
  */
 @ExtendWith(MockitoExtension.class)
 class FarmingChatControllerTest {
@@ -32,7 +33,7 @@ class FarmingChatControllerTest {
     private MockMvc mockMvc;
 
     @Mock
-    private OllamaService ollamaService;
+    private GeminiAdvisoryService advisoryService;
 
     @InjectMocks
     private FarmingChatController farmingChatController;
@@ -48,7 +49,7 @@ class FarmingChatControllerTest {
     @DisplayName("Should return 200 OK with advice for valid crop Arecanut")
     void testValidCropArecanut() throws Exception {
         String mockAdvice = "1. Crop and observations\nArecanut yellowing.\n2. Possible causes\nNutrient imbalance.";
-        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are turning yellow")))
+        when(advisoryService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are turning yellow")))
                 .thenReturn(mockAdvice);
 
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are turning yellow");
@@ -66,7 +67,7 @@ class FarmingChatControllerTest {
     @Test
     @DisplayName("Should return 200 OK for valid crop Cocoa (case-insensitive)")
     void testValidCropCocoaCaseInsensitive() throws Exception {
-        when(ollamaService.generateFarmingAdvice(eq("Cocoa"), anyString(), anyString()))
+        when(advisoryService.generateFarmingAdvice(eq("Cocoa"), anyString(), anyString()))
                 .thenReturn("Cocoa advice");
 
         FarmingChatRequest request = new FarmingChatRequest("cocoa", "Fruiting", "Black pods observed");
@@ -82,7 +83,7 @@ class FarmingChatControllerTest {
     @Test
     @DisplayName("Should return 200 OK for valid crop Pepper")
     void testValidCropPepper() throws Exception {
-        when(ollamaService.generateFarmingAdvice(eq("Pepper"), anyString(), anyString()))
+        when(advisoryService.generateFarmingAdvice(eq("Pepper"), anyString(), anyString()))
                 .thenReturn("Pepper advice");
 
         FarmingChatRequest request = new FarmingChatRequest("Pepper", "Flowering", "Spike shedding observed");
@@ -229,7 +230,7 @@ class FarmingChatControllerTest {
 
     @Test
     @DisplayName("Should return 400 Bad Request when symptoms exceed maximum length")
-    void testSymptomsExceedMaxLength() throws Exception {
+    void testSymptomsExceedsMaxLength() throws Exception {
         String longSymptoms = "X".repeat(2001);
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", longSymptoms);
 
@@ -242,10 +243,12 @@ class FarmingChatControllerTest {
     }
 
     @Test
-    @DisplayName("Should return 503 SERVICE_UNAVAILABLE when Ollama is not running")
-    void testOllamaUnavailable() throws Exception {
-        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
-                .thenThrow(new OllamaUnavailableException("Ollama is not running. Start it with: ollama serve"));
+    @DisplayName("Should return 503 SERVICE_UNAVAILABLE when Gemini API key is missing or API is unavailable")
+    void testGeminiUnavailable() throws Exception {
+        when(advisoryService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
+                .thenThrow(new GeminiApiException(
+                        "Gemini API key is missing. Set the GEMINI_API_KEY environment variable and restart the application.",
+                        HttpStatus.SERVICE_UNAVAILABLE));
 
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are yellow");
 
@@ -254,13 +257,31 @@ class FarmingChatControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.status").value("ERROR"))
-                .andExpect(jsonPath("$.error").value("Ollama is not running. Start it with: ollama serve"));
+                .andExpect(jsonPath("$.error").value("Gemini API key is missing. Set the GEMINI_API_KEY environment variable and restart the application."));
+    }
+
+    @Test
+    @DisplayName("Should return 429 TOO_MANY_REQUESTS when Gemini quota is exceeded")
+    void testGeminiRateLimit() throws Exception {
+        when(advisoryService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
+                .thenThrow(new GeminiApiException(
+                        "Gemini API rate limit or quota exceeded (429). Please wait a moment and try again.",
+                        HttpStatus.TOO_MANY_REQUESTS));
+
+        FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are yellow");
+
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.error").value("Gemini API rate limit or quota exceeded (429). Please wait a moment and try again."));
     }
 
     @Test
     @DisplayName("Should return 500 INTERNAL_SERVER_ERROR for unexpected runtime exceptions")
     void testUnexpectedException() throws Exception {
-        when(ollamaService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
+        when(advisoryService.generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Leaves are yellow")))
                 .thenThrow(new RuntimeException("Something broke unexpectedly"));
 
         FarmingChatRequest request = new FarmingChatRequest("Arecanut", "Vegetative", "Leaves are yellow");

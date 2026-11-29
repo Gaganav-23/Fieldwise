@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Module 5 — Unit tests for KnowledgeBaseParser.
  * Tests parsing, required fields, evidence status, duplicate detection, and classpath corpus discovery.
- * Does not depend on Ollama or network.
+ * Does not depend on Gemini API or network.
  */
 class KnowledgeBaseParserTest {
 

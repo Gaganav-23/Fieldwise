@@ -2,37 +2,61 @@ package com.fieldwise.farmingassistant.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.content.Media;
-import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeType;
 import org.springframework.util.MimeTypeUtils;
 
 /**
- * Module 6 — Vision service using local Ollama moondream:latest model.
+ * Vision service using Google Gemini multimodal model.
  * Produces objective, visible-feature observations of crop images without diagnoses or chemical advice.
  */
 @Service
-public class OllamaVisionService {
+public class GeminiVisionService {
 
-    public static final String VISION_MODEL = "moondream:latest";
+    public static final String DEFAULT_VISION_MODEL = "gemini-3.5-flash-lite";
+    public static final double DEFAULT_TEMPERATURE = 0.2;
+    public static final int DEFAULT_MAX_OUTPUT_TOKENS = 512;
 
     private final ChatClient chatClient;
+    private final String apiKey;
+    private final String visionModelName;
+    private final double temperature;
+    private final int maxOutputTokens;
+    private final boolean enforceApiKeyCheck;
 
     @Autowired
-    public OllamaVisionService(OllamaChatModel ollamaChatModel) {
-        this.chatClient = ChatClient.builder(ollamaChatModel).build();
+    public GeminiVisionService(
+            ChatClient.Builder chatClientBuilder,
+            @Value("${spring.ai.google.genai.api-key:}") String apiKey,
+            @Value("${spring.ai.google.genai.chat.model:" + DEFAULT_VISION_MODEL + "}") String visionModelName,
+            @Value("${spring.ai.google.genai.chat.temperature:0.3}") double temperature,
+            @Value("${fieldwise.gemini.vision.max-output-tokens:512}") int maxOutputTokens
+    ) {
+        this.chatClient = chatClientBuilder.build();
+        this.apiKey = apiKey;
+        this.visionModelName = (visionModelName != null && !visionModelName.isBlank()) ? visionModelName.trim() : DEFAULT_VISION_MODEL;
+        this.temperature = temperature;
+        this.maxOutputTokens = maxOutputTokens;
+        this.enforceApiKeyCheck = true;
     }
 
-    // Constructor for testing with mock ChatClient
-    public OllamaVisionService(ChatClient chatClient) {
+    // Constructor for unit testing with mock ChatClient
+    public GeminiVisionService(ChatClient chatClient) {
         this.chatClient = chatClient;
+        this.apiKey = "test-api-key";
+        this.visionModelName = DEFAULT_VISION_MODEL;
+        this.temperature = DEFAULT_TEMPERATURE;
+        this.maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS;
+        this.enforceApiKeyCheck = false;
     }
 
     /**
-     * Inspects a crop image using moondream:latest to produce objective visual observations.
+     * Inspects a crop image using Gemini multimodal vision to produce objective visual observations.
      * Never writes image bytes to disk or logs them.
      *
      * @param imageBytes  raw bytes of the validated image
@@ -45,6 +69,9 @@ public class OllamaVisionService {
         if (imageBytes == null || imageBytes.length == 0) {
             throw new IllegalArgumentException("Image bytes must not be empty.");
         }
+        if (enforceApiKeyCheck) {
+            GeminiApiException.requireApiKeyConfigured(apiKey);
+        }
 
         String prompt = buildVisionPrompt(crop, growthStage);
         MimeType mimeType = MimeTypeUtils.parseMimeType(mimeTypeStr);
@@ -56,30 +83,27 @@ public class OllamaVisionService {
                     .build();
 
             String response = chatClient.prompt()
-                    .options(OllamaChatOptions.builder().model(VISION_MODEL))
+                    .options(GoogleGenAiChatOptions.builder()
+                            .model(visionModelName)
+                            .temperature(temperature)
+                            .maxOutputTokens(maxOutputTokens))
                     .user(u -> u.text(prompt).media(media))
                     .call()
                     .content();
 
             if (response == null || response.isBlank()) {
-                throw new OllamaService.OllamaUnavailableException("Vision model returned an empty description.");
+                throw new GeminiApiException("Gemini vision model returned an empty description.", HttpStatus.SERVICE_UNAVAILABLE);
             }
             return response.trim();
-        } catch (OllamaService.OllamaUnavailableException e) {
+        } catch (GeminiApiException e) {
             throw e;
         } catch (Exception e) {
-            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-            if (message.contains("Connection refused") || message.contains("connect")) {
-                throw new OllamaService.OllamaUnavailableException(
-                        "Ollama is not running. Start it with: ollama serve", e);
-            }
-            throw new OllamaService.OllamaUnavailableException(
-                    "Vision analysis failed: " + message, e);
+            throw GeminiApiException.fromException("Gemini vision analysis", e);
         }
     }
 
     /**
-     * Builds the vision prompt instructing Moondream to produce objective visual observations
+     * Builds the vision prompt instructing Gemini to produce objective visual observations
      * under strict responsible-AI boundaries.
      */
     public String buildVisionPrompt(String crop, String growthStage) {

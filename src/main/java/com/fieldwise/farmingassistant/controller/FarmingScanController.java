@@ -1,9 +1,9 @@
 package com.fieldwise.farmingassistant.controller;
 
 import com.fieldwise.farmingassistant.model.FarmingChatResponse;
-import com.fieldwise.farmingassistant.service.OllamaService;
-import com.fieldwise.farmingassistant.service.OllamaService.OllamaUnavailableException;
-import com.fieldwise.farmingassistant.service.OllamaVisionService;
+import com.fieldwise.farmingassistant.service.GeminiAdvisoryService;
+import com.fieldwise.farmingassistant.service.GeminiApiException;
+import com.fieldwise.farmingassistant.service.GeminiVisionService;
 import com.fieldwise.farmingassistant.util.ImageFormatValidator;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.Set;
 
 /**
- * Module 6 — Crop Image Scanning endpoint connecting Moondream vision model to the RAG advisory flow.
+ * Crop Image Scanning endpoint connecting Gemini multimodal vision analysis to the RAG advisory flow.
  * POST /api/scan
  */
 @RestController
@@ -28,12 +28,12 @@ public class FarmingScanController {
     public static final int MAX_SYMPTOMS_LENGTH = 2000;
     public static final long MAX_IMAGE_SIZE_BYTES = ImageFormatValidator.MAX_IMAGE_SIZE_BYTES;
 
-    private final OllamaVisionService visionService;
-    private final OllamaService ollamaService;
+    private final GeminiVisionService visionService;
+    private final GeminiAdvisoryService advisoryService;
 
-    public FarmingScanController(OllamaVisionService visionService, OllamaService ollamaService) {
+    public FarmingScanController(GeminiVisionService visionService, GeminiAdvisoryService advisoryService) {
         this.visionService = visionService;
-        this.ollamaService = ollamaService;
+        this.advisoryService = advisoryService;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -107,12 +107,12 @@ public class FarmingScanController {
                     "Unsupported image format. FieldWise only accepts JPEG, PNG, and WebP images."));
         }
 
-        // Step 1: Vision analysis via Moondream
+        // Step 1: Vision analysis via Gemini multimodal model
         String visualObservations;
         try {
             visualObservations = visionService.describeImage(imageBytes, mimeType, matchedCrop, growthStage);
-        } catch (OllamaUnavailableException e) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+        } catch (GeminiApiException e) {
+            return ResponseEntity.status(e.getStatus())
                     .body(FarmingChatResponse.error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -121,10 +121,10 @@ public class FarmingScanController {
 
         // Step 2: Feed visual observations + symptoms through existing RAG advisory flow
         try {
-            String advice = ollamaService.generateFarmingAdvice(matchedCrop, growthStage, symptoms, visualObservations);
+            String advice = advisoryService.generateFarmingAdvice(matchedCrop, growthStage, symptoms, visualObservations);
             return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice));
-        } catch (OllamaUnavailableException e) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+        } catch (GeminiApiException e) {
+            return ResponseEntity.status(e.getStatus())
                     .body(FarmingChatResponse.error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

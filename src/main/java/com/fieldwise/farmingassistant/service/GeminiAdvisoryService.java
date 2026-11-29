@@ -2,77 +2,113 @@ package com.fieldwise.farmingassistant.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
- * Module 1 & 5 — Local Ollama chat service with RAG integration.
- * Connects to llama3.2:3b and incorporates retrieved knowledge records.
+ * Google Gemini chat advisory service with crop-filtered RAG integration.
+ * Uses Spring AI ChatClient and GoogleGenAiChatOptions.
  */
 @Service
-public class OllamaService {
+public class GeminiAdvisoryService {
+
+    public static final String DEFAULT_CHAT_MODEL = "gemini-3.5-flash-lite";
+    public static final double DEFAULT_TEMPERATURE = 0.3;
+    public static final int DEFAULT_MAX_OUTPUT_TOKENS = 2048;
+
+    private static final Pattern BRACKETED_RECORD_ID_INLINE =
+            Pattern.compile("\\s*\\[[A-Z]{2,12}(?:-[A-Z0-9]+)*-\\d+\\]\\s*");
+    private static final Pattern STANDALONE_URL_LINE =
+            Pattern.compile("^[-*•\\s]*(?:\\*\\*)?(?:(?:Source\\s+)?URL(?:\\*\\*)?:?)?(?:\\*\\*)?\\s*https?://\\S+\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern METADATA_LINE_PREFIX =
+            Pattern.compile("^[-*•\\s]*(?:\\*\\*)?(Record ID|Document Title|Source Organization|Evidence Status|Label Verification Status|Verification Notes|Applicability Scope|Applicable Region)(?:\\*\\*)?:.*$", Pattern.CASE_INSENSITIVE);
 
     private final ChatClient chatClient;
     private final KnowledgeBaseService knowledgeBaseService;
+    private final String apiKey;
+    private final String chatModelName;
+    private final double temperature;
+    private final int maxOutputTokens;
+    private final boolean enforceApiKeyCheck;
 
-    @org.springframework.beans.factory.annotation.Autowired
-    public OllamaService(OllamaChatModel ollamaChatModel, KnowledgeBaseService knowledgeBaseService) {
-        this.chatClient = ChatClient.builder(ollamaChatModel).build();
+    @Autowired
+    public GeminiAdvisoryService(
+            ChatClient.Builder chatClientBuilder,
+            KnowledgeBaseService knowledgeBaseService,
+            @Value("${spring.ai.google.genai.api-key:}") String apiKey,
+            @Value("${spring.ai.google.genai.chat.model:" + DEFAULT_CHAT_MODEL + "}") String chatModelName,
+            @Value("${spring.ai.google.genai.chat.temperature:0.3}") double temperature,
+            @Value("${fieldwise.gemini.chat.max-output-tokens:2048}") int maxOutputTokens
+    ) {
+        this.chatClient = chatClientBuilder.build();
         this.knowledgeBaseService = knowledgeBaseService;
+        this.apiKey = apiKey;
+        this.chatModelName = (chatModelName != null && !chatModelName.isBlank()) ? chatModelName.trim() : DEFAULT_CHAT_MODEL;
+        this.temperature = temperature;
+        this.maxOutputTokens = maxOutputTokens;
+        this.enforceApiKeyCheck = true;
     }
 
-    // Constructor for testing with mock ChatClient
-    public OllamaService(ChatClient chatClient, KnowledgeBaseService knowledgeBaseService) {
+    // Constructor for unit testing with mock ChatClient
+    public GeminiAdvisoryService(ChatClient chatClient, KnowledgeBaseService knowledgeBaseService) {
         this.chatClient = chatClient;
         this.knowledgeBaseService = knowledgeBaseService;
+        this.apiKey = "test-api-key";
+        this.chatModelName = DEFAULT_CHAT_MODEL;
+        this.temperature = DEFAULT_TEMPERATURE;
+        this.maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS;
+        this.enforceApiKeyCheck = false;
     }
 
     /**
-     * Send a text prompt to Ollama (llama3.2:3b) and return the response.
-     * Preserved as Module 1 smoke-test endpoint.
+     * Sends a text prompt to Gemini and returns the response.
      */
     public String ask(String prompt) {
         if (prompt == null || prompt.isBlank()) {
             throw new IllegalArgumentException("Prompt must not be blank.");
         }
+        if (enforceApiKeyCheck) {
+            GeminiApiException.requireApiKeyConfigured(apiKey);
+        }
         try {
             String response = chatClient
                     .prompt()
+                    .options(GoogleGenAiChatOptions.builder()
+                            .model(chatModelName)
+                            .temperature(temperature)
+                            .maxOutputTokens(maxOutputTokens))
                     .user(prompt)
                     .call()
                     .content();
             if (response == null || response.isBlank()) {
-                throw new OllamaUnavailableException("Ollama returned an empty response.");
+                throw new GeminiApiException("Gemini API returned an empty response.", HttpStatus.SERVICE_UNAVAILABLE);
             }
             return response;
-        } catch (OllamaUnavailableException e) {
+        } catch (GeminiApiException e) {
             throw e;
         } catch (Exception e) {
-            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-            if (message.contains("Connection refused") || message.contains("connect")) {
-                throw new OllamaUnavailableException(
-                        "Ollama is not running. Start it with: ollama serve", e);
-            }
-            throw new OllamaUnavailableException(
-                    "Ollama request failed: " + message, e);
+            throw GeminiApiException.fromException("Gemini advisory request", e);
         }
     }
 
     /**
-     * Module 5 — Generates structured farming advice using RAG.
-     * Retrieves crop-specific evidence from the knowledge base and supplies it to the model.
-     *
-     * @param crop        validated crop (Arecanut, Cocoa, or Pepper)
-     * @param growthStage crop growth stage
-     * @param symptoms    farmer's described symptoms / question
-     * @return model's structured text advisory
+     * Generates structured farming advice using crop-filtered RAG evidence.
      */
     public String generateFarmingAdvice(String crop, String growthStage, String symptoms) {
         return generateFarmingAdvice(crop, growthStage, symptoms, null);
     }
 
+    /**
+     * Generates structured farming advice combining farmer-reported symptoms and optional visual observations.
+     */
     public String generateFarmingAdvice(
             String crop,
             String growthStage,
@@ -114,7 +150,7 @@ public class OllamaService {
             evidenceBlock.append("INTERNAL EVIDENCE CONTEXT (For internal grounding and safety only — do NOT expose to the farmer):\n");
             for (Document doc : retrievedDocs) {
                 String id = doc.getId() != null ? doc.getId() : "UNKNOWN";
-                java.util.Map<String, Object> meta = doc.getMetadata() != null ? doc.getMetadata() : java.util.Collections.emptyMap();
+                Map<String, Object> meta = doc.getMetadata() != null ? doc.getMetadata() : Collections.emptyMap();
                 String topic = String.valueOf(meta.getOrDefault("topic", "not stated"));
                 String region = String.valueOf(meta.getOrDefault("applicableRegion", "not stated"));
                 String applicabilityScope = String.valueOf(meta.getOrDefault("applicabilityScope", "not stated"));
@@ -159,7 +195,7 @@ public class OllamaService {
                 - Growth Stage: %s
                 - Reported Symptoms / Question: %s
 
-                Image Visual Inspection (from Moondream vision model):
+                Image Visual Inspection (from Gemini vision analysis):
                 %s
 
                 %s
@@ -204,7 +240,7 @@ public class OllamaService {
             - Growth Stage: %s
             - Reported Symptoms / Question: %s
 
-            Image Visual Inspection (from Moondream vision model):
+            Image Visual Inspection (from Gemini vision analysis):
             %s
 
             INTERNAL EVIDENCE STATUS:
@@ -242,8 +278,8 @@ public class OllamaService {
     }
 
     /**
-     * Targeted post-processing enforcement to guarantee no backend metadata leaks into the farmer-facing report,
-     * without stripping useful advisory prose.
+     * Targeted post-processing enforcement to guarantee no backend metadata, URLs, or record IDs
+     * leak into the farmer-facing report, without stripping useful advisory prose.
      */
     public static String cleanFarmerFacingAdvice(String advice) {
         if (advice == null || advice.isBlank()) {
@@ -253,30 +289,23 @@ public class OllamaService {
         String[] lines = advice.split("\r?\n");
         for (String line : lines) {
             String trimmed = line.trim();
-            // Only strip lines that are pure metadata labels or standalone bracketed record IDs
-            if (trimmed.startsWith("Record ID:")
-                    || trimmed.startsWith("Document Title:")
-                    || trimmed.startsWith("Source Organization:")
-                    || trimmed.startsWith("Evidence Status:")
-                    || trimmed.startsWith("Label Verification Status:")
-                    || trimmed.startsWith("Verification Notes:")
-                    || trimmed.startsWith("Applicability Scope:")
-                    || (trimmed.startsWith("URL:") && trimmed.contains("http"))
-                    || trimmed.matches("^\\[[A-Z]+-[A-Z]+-\\d+\\]$")) {
+            if (METADATA_LINE_PREFIX.matcher(trimmed).matches()
+                    || STANDALONE_URL_LINE.matcher(trimmed).matches()
+                    || trimmed.matches("^\\[[A-Z0-9\\-_]+\\]$")) {
                 continue;
             }
-            sb.append(line).append("\n");
+            String sanitizedLine = BRACKETED_RECORD_ID_INLINE.matcher(line).replaceAll(" ");
+            sanitizedLine = sanitizedLine.replaceAll("\\s+([.,;:!?)])", "$1")
+                    .replaceAll(" {2,}", " ")
+                    .stripTrailing();
+            if (!line.isEmpty() && !Character.isWhitespace(line.charAt(0))) {
+                sanitizedLine = sanitizedLine.stripLeading();
+            }
+            if (sanitizedLine.isBlank() && !line.isBlank()) {
+                continue;
+            }
+            sb.append(sanitizedLine).append("\n");
         }
         return sb.toString().stripTrailing();
-    }
-
-    // --- Typed exception so callers can distinguish Ollama failures ---
-    public static class OllamaUnavailableException extends RuntimeException {
-        public OllamaUnavailableException(String message) {
-            super(message);
-        }
-        public OllamaUnavailableException(String message, Throwable cause) {
-            super(message, cause);
-        }
     }
 }
