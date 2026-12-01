@@ -5,11 +5,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.CallResponseSpec;
 import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
+import org.springframework.ai.chat.client.ChatClient.PromptUserSpec;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.http.HttpStatus;
 
@@ -76,7 +78,7 @@ class GeminiVisionServiceTest {
 
         when(chatClient.prompt()).thenReturn(requestSpec);
         when(requestSpec.options(any(GoogleGenAiChatOptions.Builder.class))).thenReturn(requestSpec);
-        when(requestSpec.user(any(Consumer.class))).thenReturn(requestSpec);
+        when(requestSpec.user(ArgumentMatchers.<Consumer<PromptUserSpec>>any())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callResponseSpec);
         when(callResponseSpec.content()).thenReturn(expectedDescription);
 
@@ -125,7 +127,7 @@ class GeminiVisionServiceTest {
 
         when(chatClient.prompt()).thenReturn(requestSpec);
         when(requestSpec.options(any(GoogleGenAiChatOptions.Builder.class))).thenReturn(requestSpec);
-        when(requestSpec.user(any(Consumer.class))).thenReturn(requestSpec);
+        when(requestSpec.user(ArgumentMatchers.<Consumer<PromptUserSpec>>any())).thenReturn(requestSpec);
         when(requestSpec.call()).thenThrow(new RuntimeException("429 RESOURCE_EXHAUSTED: Quota exceeded"));
 
         GeminiApiException ex = assertThrows(GeminiApiException.class, () ->
@@ -142,7 +144,7 @@ class GeminiVisionServiceTest {
 
         when(chatClient.prompt()).thenReturn(requestSpec);
         when(requestSpec.options(any(GoogleGenAiChatOptions.Builder.class))).thenReturn(requestSpec);
-        when(requestSpec.user(any(Consumer.class))).thenReturn(requestSpec);
+        when(requestSpec.user(ArgumentMatchers.<Consumer<PromptUserSpec>>any())).thenReturn(requestSpec);
         when(requestSpec.call()).thenThrow(new RuntimeException("ConnectException: Connection timed out"));
 
         GeminiApiException ex = assertThrows(GeminiApiException.class, () ->
