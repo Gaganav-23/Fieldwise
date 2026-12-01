@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -122,7 +123,8 @@ public class FarmingScanController {
         // Step 2: Feed visual observations + symptoms through existing RAG advisory flow
         try {
             String advice = advisoryService.generateFarmingAdvice(matchedCrop, growthStage, symptoms, visualObservations);
-            return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice));
+            List<String> sources = FarmingChatController.buildSafeSources(matchedCrop, true);
+            return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice, sources));
         } catch (GeminiApiException e) {
             return ResponseEntity.status(e.getStatus())
                     .body(FarmingChatResponse.error(e.getMessage()));

@@ -72,8 +72,10 @@ Knowledge records are embedded into a Spring AI `SimpleVectorStore` at applicati
 | Method | Endpoint | Purpose |
 |---|---|---|
 | `GET` | `/` | Render the web application |
+| `GET` | `/api/encyclopedia` | Filter and list farmer-safe knowledge base records (`crop`, `category`) |
 | `POST` | `/api/chat` | Submit a text-based farming query |
 | `POST` | `/api/scan` | Submit a crop query with an image |
+| `POST` | `/api/advisory/diagnose` | Unified JSON/multipart diagnostic endpoint delegating to chat or scan |
 | `GET` | `/setup/verify` | Verify the Gemini API setup |
 
 ### Text chat request

@@ -1,0 +1,46 @@
+{
+  "P1": {
+    "totalQueries": 30,
+    "accuracyPct": 90,
+    "hallucinationPct": 10,
+    "formatCompliancePct": 0,
+    "metadataLeakagePct": 0,
+    "avgRelevance": 3.73,
+    "avgLatencyMs": 3825,
+    "avgPromptTokens": 59,
+    "avgOutputTokens": 919
+  },
+  "P2": {
+    "totalQueries": 30,
+    "accuracyPct": 83.3,
+    "hallucinationPct": 16.7,
+    "formatCompliancePct": 100,
+    "metadataLeakagePct": 100,
+    "avgRelevance": 3.67,
+    "avgLatencyMs": 2681,
+    "avgPromptTokens": 1757,
+    "avgOutputTokens": 706
+  },
+  "P3": {
+    "totalQueries": 30,
+    "accuracyPct": 96.7,
+    "hallucinationPct": 3.3,
+    "formatCompliancePct": 100,
+    "metadataLeakagePct": 10,
+    "avgRelevance": 4.83,
+    "avgLatencyMs": 2551,
+    "avgPromptTokens": 1930,
+    "avgOutputTokens": 535
+  },
+  "P4": {
+    "totalQueries": 30,
+    "accuracyPct": 96.7,
+    "hallucinationPct": 3.3,
+    "formatCompliancePct": 96.7,
+    "metadataLeakagePct": 0,
+    "avgRelevance": 4.9,
+    "avgLatencyMs": 2434,
+    "avgPromptTokens": 2313,
+    "avgOutputTokens": 505
+  }
+}

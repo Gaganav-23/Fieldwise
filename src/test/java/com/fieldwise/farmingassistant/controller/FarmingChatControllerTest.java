@@ -61,7 +61,8 @@ class FarmingChatControllerTest {
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.crop").value("Arecanut"))
                 .andExpect(jsonPath("$.growthStage").value("Vegetative"))
-                .andExpect(jsonPath("$.response").value(mockAdvice));
+                .andExpect(jsonPath("$.response").value(mockAdvice))
+                .andExpect(jsonPath("$.sources[0]").value("ICAR-CPCRI Grounded"));
     }
 
     @Test
@@ -93,7 +94,8 @@ class FarmingChatControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
-                .andExpect(jsonPath("$.crop").value("Pepper"));
+                .andExpect(jsonPath("$.crop").value("Pepper"))
+                .andExpect(jsonPath("$.sources[0]").value("ICAR-IISR Grounded"));
     }
 
     @Test

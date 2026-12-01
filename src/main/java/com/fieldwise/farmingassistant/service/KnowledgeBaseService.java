@@ -1,5 +1,6 @@
 package com.fieldwise.farmingassistant.service;
 
+import com.fieldwise.farmingassistant.model.EncyclopediaEntry;
 import com.fieldwise.farmingassistant.rag.KnowledgeBaseParser;
 import com.fieldwise.farmingassistant.rag.KnowledgeRecord;
 import org.slf4j.Logger;
@@ -75,6 +76,7 @@ public class KnowledgeBaseService {
     private boolean loadedFromCache = false;
     private String indexingError = null;
     private HttpStatus indexingErrorStatus = HttpStatus.SERVICE_UNAVAILABLE;
+    private volatile List<KnowledgeRecord> loadedRecords = Collections.emptyList();
 
     @Autowired
     public KnowledgeBaseService(
@@ -174,6 +176,7 @@ public class KnowledgeBaseService {
             Resource[] sortedResources = sortResourcesDeterministically(rawResources);
 
             List<KnowledgeRecord> records = parser.parseAll(sortedResources);
+            this.loadedRecords = List.copyOf(records);
             List<Document> documents = records.stream()
                     .map(KnowledgeRecord::toDocument)
                     .toList();
@@ -438,6 +441,174 @@ public class KnowledgeBaseService {
             logger.error("Error during similarity search: {}", e.getMessage(), e);
             throw GeminiApiException.fromException("Knowledge base vector search", e);
         }
+    }
+
+    /**
+     * Returns farmer-safe encyclopedia entries from the loaded CSV corpus without exposing
+     * internal record IDs, URLs, document titles, file paths, or verification metadata.
+     * Never triggers embedding API calls or modifies .fieldwise-cache.
+     */
+    public List<EncyclopediaEntry> getEncyclopediaEntries(String cropFilter, String categoryFilter) {
+        List<KnowledgeRecord> records = ensureLoadedRecords();
+        String normalizedCropFilter = normalizeEncyclopediaCropFilter(cropFilter);
+        String normalizedCategoryFilter = normalizeEncyclopediaCategoryFilter(categoryFilter);
+
+        return records.stream()
+                .filter(rec -> normalizedCropFilter == null || rec.crop().equalsIgnoreCase(normalizedCropFilter))
+                .map(this::toEncyclopediaEntry)
+                .filter(entry -> normalizedCategoryFilter == null || entry.category().equalsIgnoreCase(normalizedCategoryFilter))
+                .toList();
+    }
+
+    private List<KnowledgeRecord> ensureLoadedRecords() {
+        List<KnowledgeRecord> current = this.loadedRecords;
+        if (current != null && !current.isEmpty()) {
+            return current;
+        }
+        try {
+            Resource[] rawResources = resourceResolver.getResources(KB_RESOURCE_PATTERN);
+            Resource[] sortedResources = sortResourcesDeterministically(rawResources);
+            List<KnowledgeRecord> parsed = List.copyOf(parser.parseAll(sortedResources));
+            this.loadedRecords = parsed;
+            return parsed;
+        } catch (Exception e) {
+            logger.error("Failed to load encyclopedia records from CSV corpus: {}", e.getMessage(), e);
+            throw new IllegalStateException("Failed to load knowledge base records: " + e.getMessage(), e);
+        }
+    }
+
+    private EncyclopediaEntry toEncyclopediaEntry(KnowledgeRecord record) {
+        java.util.Map<String, Object> meta = record.metadata() != null ? record.metadata() : Collections.emptyMap();
+        String rawCategory = metaString(meta, "category");
+        String canonicalCategory = canonicalizeCategory(rawCategory);
+        String subCategory = rawCategory.isEmpty() ? canonicalCategory : rawCategory;
+
+        String affectedParts = metaString(meta, "affectedParts");
+        String peakConditions = metaString(meta, "peakConditions");
+        String symptoms = metaString(meta, "symptoms");
+        String management = metaString(meta, "management");
+
+        String growthStage = inferCanonicalGrowthStage(peakConditions, affectedParts, record.topic(), canonicalCategory);
+        String safeOrg = formatSafeOrganization(record.sourceOrganization(), record.crop());
+        String summary = buildEncyclopediaSummary(canonicalCategory, symptoms, management);
+
+        return new EncyclopediaEntry(
+                record.crop(),
+                canonicalCategory,
+                subCategory,
+                record.topic(),
+                affectedParts,
+                peakConditions,
+                growthStage,
+                safeOrg,
+                summary
+        );
+    }
+
+    private static String metaString(java.util.Map<String, Object> meta, String key) {
+        Object val = meta.get(key);
+        if (val == null) return "";
+        String str = val.toString().trim();
+        return "not stated".equalsIgnoreCase(str) ? "" : str;
+    }
+
+    private static String normalizeEncyclopediaCropFilter(String cropFilter) {
+        if (cropFilter == null || cropFilter.isBlank()) return null;
+        String trimmed = cropFilter.trim();
+        if (trimmed.equalsIgnoreCase("ALL") || trimmed.equalsIgnoreCase("All Crops")) {
+            return null;
+        }
+        if (trimmed.equalsIgnoreCase("Black Pepper") || trimmed.equalsIgnoreCase("Pepper")) {
+            return "Pepper";
+        }
+        return trimmed;
+    }
+
+    private static String normalizeEncyclopediaCategoryFilter(String categoryFilter) {
+        if (categoryFilter == null || categoryFilter.isBlank()) return null;
+        String trimmed = categoryFilter.trim();
+        if (trimmed.equalsIgnoreCase("ALL")) {
+            return null;
+        }
+        return canonicalizeCategory(trimmed);
+    }
+
+    private static String canonicalizeCategory(String rawCategory) {
+        if (rawCategory == null || rawCategory.isBlank()) {
+            return "Disease";
+        }
+        String lower = rawCategory.trim().toLowerCase();
+        if (lower.equals("pest") || lower.equals("pests")) return "Pest";
+        if (lower.equals("nutrition") || lower.equals("nutrient")) return "Nutrition";
+        if (lower.equals("irrigation")) return "Irrigation";
+        if (lower.equals("cultivation")) return "Cultivation";
+        if (lower.contains("disease") || lower.contains("disorder") || lower.contains("deficiency")) {
+            return "Disease";
+        }
+        if (lower.contains("pest")) return "Pest";
+        if (lower.contains("irrig")) return "Irrigation";
+        if (lower.contains("cult")) return "Cultivation";
+        return "Disease";
+    }
+
+    private static String inferCanonicalGrowthStage(
+            String peakConditions,
+            String affectedParts,
+            String topic,
+            String category
+    ) {
+        String combined = (peakConditions + " " + affectedParts + " " + topic).toLowerCase();
+        if (combined.contains("nursery") || combined.contains("seedling") || combined.contains("sprout") || combined.contains("collar rot")) {
+            return "Seedling";
+        }
+        if (combined.contains("post-harvest")) {
+            return "Post-harvest";
+        }
+        if (combined.contains("harvest") || combined.contains("rodent")) {
+            return "Harvest";
+        }
+        if (combined.contains("pod") || combined.contains("nut") || combined.contains("berry")
+                || combined.contains("berries") || combined.contains("cherelle") || combined.contains("fruiting")
+                || combined.contains("bunch") || combined.contains("spike") || combined.contains("bearing")) {
+            return "Fruiting";
+        }
+        if (combined.contains("flower") || combined.contains("inflorescence") || combined.contains("button")) {
+            return "Flowering";
+        }
+        return "Vegetative";
+    }
+
+    private static String formatSafeOrganization(String sourceOrganization, String crop) {
+        if (sourceOrganization != null && !sourceOrganization.isBlank() && !"not stated".equalsIgnoreCase(sourceOrganization)) {
+            String upper = sourceOrganization.toUpperCase();
+            if (upper.contains("CPCRI")) return "ICAR-CPCRI";
+            if (upper.contains("IISR")) return "ICAR-IISR";
+            if (upper.contains("ICAR")) return "ICAR Plantation Records";
+            return sourceOrganization.trim();
+        }
+        return "Pepper".equalsIgnoreCase(crop) ? "ICAR-IISR" : "ICAR-CPCRI";
+    }
+
+    private static String buildEncyclopediaSummary(String category, String symptoms, String management) {
+        String cleanSymptoms = symptoms.replace(" | ", " · ").trim();
+        String cleanMgmt = management.replace(" | ", " · ").trim();
+
+        if (("Disease".equals(category) || "Pest".equals(category)) && !cleanSymptoms.isEmpty()) {
+            return cleanSymptoms;
+        }
+        if (!cleanSymptoms.isEmpty() && !cleanMgmt.isEmpty()) {
+            String combined = cleanSymptoms + " — " + cleanMgmt;
+            return combined.length() > 280 ? combined.substring(0, 277) + "..." : combined;
+        }
+        if (!cleanSymptoms.isEmpty()) {
+            return cleanSymptoms;
+        }
+        return cleanMgmt.length() > 280 ? cleanMgmt.substring(0, 277) + "..." : cleanMgmt;
+    }
+
+    // Package-private / testing helper to populate records in unit tests
+    public void setLoadedRecordsForTest(List<KnowledgeRecord> records) {
+        this.loadedRecords = records != null ? List.copyOf(records) : Collections.emptyList();
     }
 
     // Getters and testing helpers

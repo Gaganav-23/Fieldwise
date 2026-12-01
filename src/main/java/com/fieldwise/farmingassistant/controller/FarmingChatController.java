@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -87,7 +88,8 @@ public class FarmingChatController {
 
         try {
             String advice = advisoryService.generateFarmingAdvice(matchedCrop, growthStage, symptoms);
-            return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice));
+            List<String> sources = buildSafeSources(matchedCrop, false);
+            return ResponseEntity.ok(FarmingChatResponse.success(matchedCrop, growthStage, advice, sources));
         } catch (GeminiApiException e) {
             return ResponseEntity.status(e.getStatus())
                     .body(FarmingChatResponse.error(e.getMessage()));
@@ -95,5 +97,14 @@ public class FarmingChatController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(FarmingChatResponse.error("Failed to generate farming advice: " + e.getMessage()));
         }
+    }
+
+    public static List<String> buildSafeSources(String matchedCrop, boolean includeVision) {
+        String orgBadge = "Pepper".equalsIgnoreCase(matchedCrop)
+                ? "ICAR-IISR Grounded"
+                : "ICAR-CPCRI Grounded";
+        return includeVision
+                ? List.of(orgBadge, "Gemini Vision")
+                : List.of(orgBadge);
     }
 }

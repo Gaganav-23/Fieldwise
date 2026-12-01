@@ -66,7 +66,9 @@ class FarmingScanControllerTest {
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.crop").value("Arecanut"))
                 .andExpect(jsonPath("$.growthStage").value("Vegetative"))
-                .andExpect(jsonPath("$.response").value(mockAdvice));
+                .andExpect(jsonPath("$.response").value(mockAdvice))
+                .andExpect(jsonPath("$.sources[0]").value("ICAR-CPCRI Grounded"))
+                .andExpect(jsonPath("$.sources[1]").value("Gemini Vision"));
 
         verify(visionService).describeImage(any(byte[].class), eq("image/jpeg"), eq("Arecanut"), eq("Vegetative"));
         verify(advisoryService).generateFarmingAdvice(eq("Arecanut"), eq("Vegetative"), eq("Yellowing leaf tips"), eq(mockObservations));

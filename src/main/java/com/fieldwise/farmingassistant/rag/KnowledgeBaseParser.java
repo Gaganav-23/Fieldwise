@@ -368,6 +368,8 @@ public class KnowledgeBaseParser {
                 metadata.put("botanicalName", botanicalName);
                 metadata.put("affectedParts", affectedParts);
                 metadata.put("peakConditions", conditions);
+                metadata.put("symptoms", symptoms);
+                metadata.put("management", management);
                 metadata.put("causalAgent", causalAgent);
                 metadata.put("labelVerificationStatus", labelVerification);
                 metadata.put("verificationNotes", verificationNotes);
